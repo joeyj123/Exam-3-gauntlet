@@ -1,0 +1,996 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Exam 3 Gauntlet — Ch. 7·8·9</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap');
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+--bg:#0e0e0f;--surface:#161618;--surface2:#1e1e21;
+--border:rgba(255,255,255,0.08);--border-bright:rgba(255,255,255,0.15);
+--text:#e8e8ea;--muted:#7a7a82;
+--accent:#5b8df6;--accent-dim:rgba(91,141,246,0.12);
+--green:#3ecf6e;--green-dim:rgba(62,207,110,0.1);
+--red:#f05a5a;--red-dim:rgba(240,90,90,0.1);
+--amber:#f0a849;--amber-dim:rgba(240,168,73,0.1);
+--ch7:#a78bfa;--ch7-dim:rgba(167,139,250,0.1);
+--ch8:#34d399;--ch8-dim:rgba(52,211,153,0.1);
+--ch9:#fb923c;--ch9-dim:rgba(251,146,60,0.1);
+--font:'IBM Plex Sans',sans-serif;--mono:'IBM Plex Mono',monospace}
+body{background:var(--bg);color:var(--text);font-family:var(--font);min-height:100vh}
+.shell{max-width:820px;margin:0 auto;padding:2rem 1.25rem 4rem}
+header{padding:2.5rem 0 2rem;border-bottom:1px solid var(--border);margin-bottom:2rem}
+header h1{font-size:1.6rem;font-weight:600;letter-spacing:-0.02em}
+header p{color:var(--muted);font-size:.875rem;margin-top:.35rem;font-family:var(--mono)}
+/* TABS */
+.tabs{display:flex;gap:4px;margin-bottom:2rem;border-bottom:1px solid var(--border);flex-wrap:wrap}
+.tab-btn{padding:9px 16px;background:transparent;border:none;border-bottom:2px solid transparent;color:var(--muted);font-family:var(--font);font-size:13px;font-weight:500;cursor:pointer;margin-bottom:-1px;transition:all .15s;white-space:nowrap}
+.tab-btn:hover{color:var(--text)}
+.tab-btn.active{color:var(--accent);border-bottom-color:var(--accent)}
+.tab-btn.calctab.active{color:var(--amber);border-bottom-color:var(--amber)}
+.tab-btn.jetab.active{color:var(--ch8);border-bottom-color:var(--ch8)}
+.tab-btn.reftab.active{color:var(--ch7);border-bottom-color:var(--ch7)}
+.tab-pane{display:none}.tab-pane.active{display:block}
+/* SCOREBAR */
+.scorebar{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:1.75rem}
+.score-cell{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:1rem}
+.score-cell .lbl{font-size:10px;font-family:var(--mono);color:var(--muted);letter-spacing:.08em;text-transform:uppercase;margin-bottom:6px}
+.score-cell .val{font-size:1.5rem;font-weight:600}
+.score-cell.hit .val{color:var(--green)}.score-cell.miss .val{color:var(--red)}.score-cell.pct .val{color:var(--accent)}
+/* TOOLBAR */
+.toolbar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:1.25rem;align-items:center}
+.tag-btn{padding:6px 12px;border-radius:6px;border:1px solid var(--border);background:transparent;color:var(--muted);font-family:var(--mono);font-size:12px;cursor:pointer;transition:all .15s}
+.tag-btn:hover{border-color:var(--border-bright);color:var(--text)}
+.tag-btn.on{border-color:var(--accent);background:var(--accent-dim);color:var(--accent)}
+.tag-btn.ch7.on{border-color:var(--ch7);background:var(--ch7-dim);color:var(--ch7)}
+.tag-btn.ch8.on{border-color:var(--ch8);background:var(--ch8-dim);color:var(--ch8)}
+.tag-btn.ch9.on{border-color:var(--ch9);background:var(--ch9-dim);color:var(--ch9)}
+.action-row{display:flex;gap:8px;margin-bottom:2rem}
+.reload-btn{flex:1;padding:10px 16px;border-radius:8px;border:1px solid var(--accent);background:var(--accent-dim);color:var(--accent);font-family:var(--font);font-size:14px;font-weight:500;cursor:pointer;transition:all .18s}
+.reload-btn:hover{background:var(--accent);color:#fff}
+.reload-btn.amber{border-color:var(--amber);background:var(--amber-dim);color:var(--amber)}
+.reload-btn.amber:hover{background:var(--amber);color:#000}
+.reload-btn.green{border-color:var(--ch8);background:var(--ch8-dim);color:var(--ch8)}
+.reload-btn.green:hover{background:var(--ch8);color:#000}
+.reset-btn{padding:10px 16px;border-radius:8px;border:1px solid var(--border);background:transparent;color:var(--muted);font-family:var(--font);font-size:14px;cursor:pointer}
+.reset-btn:hover{border-color:var(--border-bright);color:var(--text)}
+/* CARDS */
+.qcard{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:1.5rem;margin-bottom:1rem;transition:border-color .2s}
+.qcard.done-right{border-color:rgba(62,207,110,.35)}.qcard.done-wrong{border-color:rgba(240,90,90,.35)}
+.qmeta{display:flex;gap:8px;align-items:center;margin-bottom:1rem;flex-wrap:wrap}
+.qbadge{font-size:10px;font-family:var(--mono);padding:3px 8px;border-radius:4px;font-weight:500;letter-spacing:.06em}
+.qbadge.ch7{background:var(--ch7-dim);color:var(--ch7)}
+.qbadge.ch8{background:var(--ch8-dim);color:var(--ch8)}
+.qbadge.ch9{background:var(--ch9-dim);color:var(--ch9)}
+.qbadge.mc{background:rgba(240,168,73,.1);color:var(--amber)}
+.qbadge.calc{background:rgba(91,141,246,.1);color:var(--accent)}
+.qbadge.je{background:rgba(52,211,153,.1);color:var(--ch8)}
+.trap-tag{font-size:10px;font-family:var(--mono);color:var(--red);opacity:.75;margin-left:auto}
+.qstem{font-size:15px;line-height:1.65;margin-bottom:1.25rem;white-space:pre-line}
+.qcontext{background:var(--surface2);border-left:2px solid var(--accent);border-radius:0 8px 8px 0;padding:10px 14px;font-size:13px;color:var(--muted);line-height:1.65;margin-bottom:1.25rem;font-family:var(--mono);white-space:pre-line}
+.qcontext.green{border-color:var(--ch8)}
+/* MC OPTS */
+.opts{display:flex;flex-direction:column;gap:6px;margin-bottom:1rem}
+.opt{padding:10px 14px;border:1px solid var(--border);border-radius:8px;background:transparent;color:var(--text);font-family:var(--font);font-size:14px;text-align:left;cursor:pointer;transition:all .15s}
+.opt:hover:not(:disabled){border-color:var(--border-bright);background:var(--surface2)}
+.opt.chosen.right{background:var(--green-dim);border-color:var(--green);color:var(--green)}
+.opt.chosen.wrong{background:var(--red-dim);border-color:var(--red);color:var(--red)}
+.opt.reveal{background:var(--green-dim);border-color:var(--green);color:var(--green)}
+.opt:disabled{cursor:default}
+/* CALC INPUTS */
+.input-row{display:flex;gap:8px;margin-bottom:1rem}
+.qinput{flex:1;padding:10px 12px;border:1px solid var(--border);border-radius:8px;background:var(--surface2);color:var(--text);font-family:var(--font);font-size:14px}
+.qinput:focus{outline:none;border-color:var(--accent)}
+.qinput:disabled{opacity:.5}
+.check-btn{padding:10px 18px;border-radius:8px;border:none;background:var(--accent);color:#fff;font-family:var(--font);font-size:14px;font-weight:500;cursor:pointer;white-space:nowrap}
+.check-btn:hover{opacity:.9}
+.check-btn.amber{background:var(--amber);color:#000}
+.check-btn.green{background:var(--ch8);color:#000}
+.check-btn:disabled{opacity:.4;cursor:default}
+/* FEEDBACK */
+.feedback{display:none;margin-top:1rem;padding:14px;border-radius:8px;font-size:13px;line-height:1.7}
+.feedback.right{background:var(--green-dim);border:1px solid rgba(62,207,110,.25)}
+.feedback.wrong{background:var(--red-dim);border:1px solid rgba(240,90,90,.25)}
+.feedback .fb-label{font-weight:600;margin-bottom:6px;font-size:12px;font-family:var(--mono);letter-spacing:.06em;text-transform:uppercase}
+.feedback.right .fb-label{color:var(--green)}.feedback.wrong .fb-label{color:var(--red)}
+.feedback .fb-exp{color:var(--text);margin-bottom:8px}
+.feedback .fb-steps{background:var(--surface2);border-radius:8px;padding:10px 14px;font-family:var(--mono);font-size:12px;color:var(--amber);margin:8px 0;line-height:1.9;white-space:pre-line}
+.feedback .fb-concept{color:var(--muted);font-style:italic;font-size:12px;padding-top:8px;border-top:1px solid var(--border)}
+.count-display{font-family:var(--mono);font-size:12px;color:var(--muted);margin-bottom:1.25rem}
+/* JE FILL-IN TABLE */
+.je-fill-table{width:100%;border-collapse:collapse;margin-bottom:1rem}
+.je-fill-table th{background:var(--surface2);color:var(--muted);font-family:var(--mono);font-size:10px;letter-spacing:.07em;text-transform:uppercase;padding:7px 10px;border:1px solid var(--border);text-align:left}
+.je-fill-table td{padding:5px 6px;border:1px solid var(--border)}
+.je-fill-table td.row-num{font-family:var(--mono);font-size:11px;color:var(--muted);text-align:center;width:28px}
+.je-acct-input{width:100%;padding:7px 9px;border:1px solid var(--border);border-radius:6px;background:var(--surface2);color:var(--text);font-family:var(--font);font-size:13px}
+.je-acct-input:focus{outline:none;border-color:var(--ch8)}
+.je-amt-input{width:100%;padding:7px 9px;border:1px solid var(--border);border-radius:6px;background:var(--surface2);color:var(--text);font-family:var(--mono);font-size:13px;text-align:right}
+.je-amt-input:focus{outline:none;border-color:var(--ch8)}
+.je-acct-input:disabled,.je-amt-input:disabled{opacity:.5}
+.je-row-right td{background:rgba(62,207,110,.06)!important}
+.je-row-wrong td{background:rgba(240,90,90,.06)!important}
+.je-sep-row td{background:var(--surface2)!important;color:var(--muted);font-size:11px;text-align:center;font-style:italic;padding:4px!important}
+/* JE SOLUTION TABLE */
+.je-sol-table{width:100%;border-collapse:collapse;font-size:13px;margin:.5rem 0;font-family:var(--mono)}
+.je-sol-table th{background:var(--surface2);color:var(--muted);font-size:10px;letter-spacing:.05em;padding:6px 10px;border:1px solid var(--border);text-align:left}
+.je-sol-table td{padding:6px 10px;border:1px solid var(--border)}
+.je-sol-table td.dr-acct{color:var(--accent)}
+.je-sol-table td.cr-acct{color:var(--ch8);padding-left:22px}
+.je-sol-table td.num{text-align:right}
+.je-sol-sep td{background:var(--surface2);color:var(--muted);font-size:11px;text-align:center;font-style:italic}
+/* IMPACT / TRAP boxes */
+.impact-box{background:rgba(91,141,246,.07);border:1px solid rgba(91,141,246,.2);border-radius:8px;padding:9px 13px;font-size:12px;color:var(--accent);margin:.6rem 0;line-height:1.7;font-family:var(--mono);white-space:pre-line}
+.trap-box{background:rgba(240,90,90,.08);border:1px solid rgba(240,90,90,.2);border-radius:8px;padding:9px 13px;font-size:12px;color:var(--red);margin:.6rem 0;line-height:1.6}
+.trap-box::before{content:"⚠ TRAP: ";font-weight:600;font-family:var(--mono)}
+/* TAB INTRO */
+.tab-intro{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:1.25rem 1.5rem;margin-bottom:1.5rem;font-size:14px;color:var(--muted);line-height:1.65}
+.tab-intro strong{color:var(--text)}
+.pill-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:.75rem}
+.pill{font-family:var(--mono);font-size:11px;padding:3px 10px;border-radius:20px;border:1px solid var(--border);color:var(--muted)}
+/* ═══ REFERENCE TAB STYLES ═══ */
+.ref-chapter{margin-bottom:2.5rem}
+.ref-ch-header{display:flex;align-items:center;gap:12px;padding:1rem 1.25rem;border-radius:10px;margin-bottom:1rem}
+.ref-ch-header.ch7{background:var(--ch7-dim);border:1px solid rgba(167,139,250,.25)}
+.ref-ch-header.ch8{background:var(--ch8-dim);border:1px solid rgba(52,211,153,.25)}
+.ref-ch-header.ch9{background:var(--ch9-dim);border:1px solid rgba(251,146,60,.25)}
+.ref-ch-header h2{font-size:1rem;font-weight:600}
+.ref-ch-header.ch7 h2{color:var(--ch7)}.ref-ch-header.ch8 h2{color:var(--ch8)}.ref-ch-header.ch9 h2{color:var(--ch9)}
+.ref-ch-header p{font-size:13px;color:var(--muted);margin-top:2px}
+.ref-section{background:var(--surface);border:1px solid var(--border);border-radius:10px;margin-bottom:.75rem;overflow:hidden}
+.ref-sec-hdr{display:flex;align-items:center;justify-content:space-between;padding:.875rem 1.25rem;cursor:pointer;user-select:none}
+.ref-sec-hdr:hover{background:var(--surface2)}
+.ref-sec-title{font-size:13px;font-weight:600;color:var(--text)}
+.ref-chevron{color:var(--muted);font-size:11px;transition:transform .2s}
+.ref-section.open .ref-chevron{transform:rotate(180deg)}
+.ref-body{display:none;padding:.25rem 1.25rem 1.25rem;border-top:1px solid var(--border)}
+.ref-section.open .ref-body{display:block}
+.ref-sub{font-size:11px;font-family:var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:1rem 0 .5rem;padding-bottom:4px;border-bottom:1px solid var(--border)}
+.ref-def{margin-bottom:.75rem}
+.ref-def dt{font-size:13px;font-weight:600;color:var(--text);margin-bottom:2px}
+.ref-def dd{font-size:13px;color:var(--muted);line-height:1.6;padding-left:12px}
+.ref-formula{background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:10px 14px;font-family:var(--mono);font-size:13px;color:var(--amber);margin:.5rem 0;line-height:1.8}
+.ref-note{background:rgba(91,141,246,.08);border-left:3px solid var(--accent);border-radius:0 6px 6px 0;padding:8px 12px;font-size:12px;color:var(--muted);margin:.5rem 0;line-height:1.6}
+.ref-warn{background:rgba(240,90,90,.08);border-left:3px solid var(--red);border-radius:0 6px 6px 0;padding:8px 12px;font-size:12px;color:var(--red);margin:.5rem 0;line-height:1.6}
+.ref-table{width:100%;border-collapse:collapse;font-size:12.5px;margin:.6rem 0}
+.ref-table th{background:var(--surface2);color:var(--muted);font-family:var(--mono);font-size:10px;letter-spacing:.06em;padding:7px 10px;border:1px solid var(--border);text-align:left;text-transform:uppercase}
+.ref-table td{padding:7px 10px;border:1px solid var(--border);line-height:1.5;vertical-align:top}
+.ref-table tr:nth-child(even) td{background:rgba(255,255,255,.02)}
+.ref-table td.hi-green{color:var(--green);font-weight:600}
+.ref-table td.hi-red{color:var(--red);font-weight:600}
+.ref-table td.hi-amber{color:var(--amber);font-weight:600}
+.ref-table td.hi-acc{color:var(--accent);font-weight:600}
+.ref-table td.hi-ch7{color:var(--ch7);font-weight:600}
+.je-pattern{background:var(--surface2);border-radius:8px;padding:10px 14px;font-family:var(--mono);font-size:12px;line-height:2;margin:.5rem 0}
+.je-pattern .dr-line{color:var(--accent)}
+.je-pattern .cr-line{color:var(--ch8);padding-left:20px;display:block}
+.je-pattern .lbl{color:var(--muted);font-size:11px;margin-bottom:4px;text-transform:uppercase;letter-spacing:.06em;display:block}
+</style>
+</head>
+<body>
+<div class="shell">
+<header>
+  <h1>Exam 3 Gauntlet</h1>
+  <p>ch.7 inventory · ch.8 receivables &amp; bad debt · ch.9 long-term assets &amp; depreciation</p>
+</header>
+
+<div class="tabs">
+  <button class="tab-btn active"  onclick="switchTab('mc',this)">🎯 25 MC</button>
+  <button class="tab-btn calctab" onclick="switchTab('calc',this)">📊 10 Calculated</button>
+  <button class="tab-btn jetab"   onclick="switchTab('je',this)">📝 5 Journal Entries</button>
+  <button class="tab-btn reftab"  onclick="switchTab('ref',this)">📚 Concepts &amp; Formulas</button>
+</div>
+
+<!-- ══════════════════ MC TAB ══════════════════ -->
+<div id="pane-mc" class="tab-pane active">
+  <div class="tab-intro">
+    <strong>Multiple Choice — 25 Questions</strong><br>
+    Randomly drawn from a pool of 45+ each reload. Filter by chapter to drill specific topics.
+    <div class="pill-row"><span class="pill">45+ pool</span><span class="pill">randomized each reload</span><span class="pill">instant feedback</span></div>
+  </div>
+  <div class="scorebar">
+    <div class="score-cell"><div class="lbl">Answered</div><div class="val" id="mc-ans">0</div></div>
+    <div class="score-cell hit"><div class="lbl">Correct</div><div class="val" id="mc-cor">0</div></div>
+    <div class="score-cell miss"><div class="lbl">Wrong</div><div class="val" id="mc-wrg">0</div></div>
+    <div class="score-cell pct"><div class="lbl">Accuracy</div><div class="val" id="mc-pct">—</div></div>
+  </div>
+  <div class="toolbar">
+    <button class="tag-btn on" onclick="mcSetFilter('all',this)">All</button>
+    <button class="tag-btn ch7" onclick="mcSetFilter('ch7',this)">Ch 7</button>
+    <button class="tag-btn ch8" onclick="mcSetFilter('ch8',this)">Ch 8</button>
+    <button class="tag-btn ch9" onclick="mcSetFilter('ch9',this)">Ch 9</button>
+  </div>
+  <div class="action-row">
+    <button class="reload-btn" onclick="loadMC()">↺ New Set of 25</button>
+    <button class="reset-btn" onclick="resetMC()">Reset Score</button>
+  </div>
+  <div class="count-display" id="mc-count"></div>
+  <div id="mc-container"></div>
+</div>
+
+<!-- ══════════════════ CALC TAB ══════════════════ -->
+<div id="pane-calc" class="tab-pane">
+  <div class="tab-intro">
+    <strong>Calculated Problems — 10 Questions</strong><br>
+    Numbers randomize every reload. Type your answer (no $ needed), then check. Step-by-step solution revealed after each attempt.
+    <div class="pill-row"><span class="pill">45 variants</span><span class="pill">randomized numbers</span><span class="pill">step-by-step solutions</span></div>
+  </div>
+  <div class="scorebar">
+    <div class="score-cell"><div class="lbl">Answered</div><div class="val" id="calc-ans">0</div></div>
+    <div class="score-cell hit"><div class="lbl">Correct</div><div class="val" id="calc-cor">0</div></div>
+    <div class="score-cell miss"><div class="lbl">Wrong</div><div class="val" id="calc-wrg">0</div></div>
+    <div class="score-cell pct"><div class="lbl">Accuracy</div><div class="val" id="calc-pct">—</div></div>
+  </div>
+  <div class="action-row">
+    <button class="reload-btn amber" onclick="loadCalc()">↺ New Set of 10</button>
+    <button class="reset-btn" onclick="resetCalc()">Reset Score</button>
+  </div>
+  <div class="count-display" id="calc-count"></div>
+  <div id="calc-container"></div>
+</div>
+
+<!-- ══════════════════ JE TAB ══════════════════ -->
+<div id="pane-je" class="tab-pane">
+  <div class="tab-intro">
+    <strong>Journal Entry Problems — 5 Questions</strong><br>
+    Fill in each account name, debit amount, and credit amount. Leave a debit or credit field blank if that side has no amount. Hit <strong>Check Answers</strong> to see which rows are right, then the full solution reveals.
+    <div class="pill-row"><span class="pill">12 scenarios</span><span class="pill">fill-in grading</span><span class="pill">fuzzy account matching</span><span class="pill">full solution on check</span></div>
+  </div>
+  <div class="scorebar">
+    <div class="score-cell"><div class="lbl">Answered</div><div class="val" id="je-ans">0</div></div>
+    <div class="score-cell hit"><div class="lbl">Correct</div><div class="val" id="je-cor">0</div></div>
+    <div class="score-cell miss"><div class="lbl">Wrong</div><div class="val" id="je-wrg">0</div></div>
+    <div class="score-cell pct"><div class="lbl">Accuracy</div><div class="val" id="je-pct">—</div></div>
+  </div>
+  <div class="action-row">
+    <button class="reload-btn green" onclick="loadJE()">↺ New Set of 5</button>
+    <button class="reset-btn" onclick="resetJE()">Reset Score</button>
+  </div>
+  <div class="count-display" id="je-count"></div>
+  <div id="je-container"></div>
+</div>
+
+<!-- ══════════════════ REFERENCE TAB ══════════════════ -->
+<div id="pane-ref" class="tab-pane">
+
+<!-- CH 7 -->
+<div class="ref-chapter">
+  <div class="ref-ch-header ch7">
+    <div><h2>Chapter 7 — Inventory &amp; Cost of Goods Sold</h2><p>FIFO · LIFO · Average Cost · Specific ID · Turnover</p></div>
+  </div>
+
+  <div class="ref-section open">
+    <div class="ref-sec-hdr" onclick="toggleRef(this)"><span class="ref-sec-title">Key Definitions</span><span class="ref-chevron">▼</span></div>
+    <div class="ref-body">
+      <dl>
+        <div class="ref-def"><dt>Goods Available for Sale</dt><dd>Beginning Inventory + All Purchases during the period. Total pool that is then split between COGS and Ending Inventory.</dd></div>
+        <div class="ref-def"><dt>Cost of Goods Sold (COGS)</dt><dd><strong>Temporary expense account</strong> on the Income Statement. Cost of inventory actually sold.</dd></div>
+        <div class="ref-def"><dt>Inventory</dt><dd><strong>Permanent current asset</strong> on the Balance Sheet. Goods still on hand at period-end.</dd></div>
+        <div class="ref-def"><dt>Perpetual vs. Periodic</dt><dd>Perpetual: COGS updated with each sale. Periodic: updated only at year-end count.</dd></div>
+      </dl>
+    </div>
+  </div>
+
+  <div class="ref-section open">
+    <div class="ref-sec-hdr" onclick="toggleRef(this)"><span class="ref-sec-title">Four Costing Methods</span><span class="ref-chevron">▼</span></div>
+    <div class="ref-body">
+      <table class="ref-table">
+        <thead><tr><th>Method</th><th>COGS Uses</th><th>Ending Inv Uses</th><th>Key Tip</th></tr></thead>
+        <tbody>
+          <tr><td class="hi-ch7">FIFO</td><td>Oldest costs first</td><td>Most recent (newest) costs</td><td>Start from TOP of list</td></tr>
+          <tr><td class="hi-acc">LIFO</td><td>Most recent costs first</td><td>Oldest costs</td><td>Start from BOTTOM of list</td></tr>
+          <tr><td class="hi-amber">Average Cost</td><td>Weighted avg cost/unit</td><td>Weighted avg cost/unit</td><td>Compute avg FIRST, multiply</td></tr>
+          <tr><td>Specific ID</td><td>Actual cost of each specific item sold</td><td>Actual cost of remaining items</td><td>Told exactly which items sold</td></tr>
+        </tbody>
+      </table>
+      <div class="ref-warn">KEY RULE: Always calculate COGS first. Ending Inventory = Goods Available − COGS.</div>
+    </div>
+  </div>
+
+  <div class="ref-section open">
+    <div class="ref-sec-hdr" onclick="toggleRef(this)"><span class="ref-sec-title">Price Effect Comparison</span><span class="ref-chevron">▼</span></div>
+    <div class="ref-body">
+      <div class="ref-sub">When Prices Are RISING</div>
+      <table class="ref-table">
+        <thead><tr><th>Method</th><th>COGS</th><th>Ending Inventory</th><th>Gross Profit</th></tr></thead>
+        <tbody>
+          <tr><td>FIFO</td><td class="hi-green">Lowest</td><td class="hi-green">Highest</td><td class="hi-green">Highest</td></tr>
+          <tr><td>LIFO</td><td class="hi-red">Highest</td><td class="hi-red">Lowest</td><td class="hi-red">Lowest</td></tr>
+          <tr><td>Average</td><td class="hi-amber">Middle</td><td class="hi-amber">Middle</td><td class="hi-amber">Middle</td></tr>
+        </tbody>
+      </table>
+      <div class="ref-sub">When Prices Are DECLINING</div>
+      <table class="ref-table">
+        <thead><tr><th>Method</th><th>COGS</th><th>Ending Inventory</th><th>Gross Profit</th></tr></thead>
+        <tbody>
+          <tr><td>FIFO</td><td class="hi-red">Highest</td><td class="hi-red">Lowest</td><td class="hi-red">Lowest</td></tr>
+          <tr><td>LIFO</td><td class="hi-green">Lowest</td><td class="hi-green">Highest</td><td class="hi-green">Highest</td></tr>
+          <tr><td>Average</td><td class="hi-amber">Middle</td><td class="hi-amber">Middle</td><td class="hi-amber">Middle</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="ref-section open">
+    <div class="ref-sec-hdr" onclick="toggleRef(this)"><span class="ref-sec-title">Formulas</span><span class="ref-chevron">▼</span></div>
+    <div class="ref-body">
+      <div class="ref-formula">Goods Available for Sale  =  Beginning Inventory + Purchases
+COGS                      =  Beginning Inventory + Purchases − Ending Inventory
+Average Cost/Unit         =  Total Cost of Goods Available ÷ Total Units Available
+Inventory Turnover        =  COGS ÷ Average Inventory
+Average Inventory         =  (Beginning Inventory + Ending Inventory) ÷ 2
+Days to Sell              =  365 ÷ Inventory Turnover</div>
+    </div>
+  </div>
+</div>
+
+<!-- CH 8 -->
+<div class="ref-chapter">
+  <div class="ref-ch-header ch8">
+    <div><h2>Chapter 8 — Receivables, Bad Debt &amp; Interest</h2><p>Allowance method · % of Sales · Aging · Notes Receivable</p></div>
+  </div>
+
+  <div class="ref-section open">
+    <div class="ref-sec-hdr" onclick="toggleRef(this)"><span class="ref-sec-title">Account Types (Temp vs. Permanent)</span><span class="ref-chevron">▼</span></div>
+    <div class="ref-body">
+      <table class="ref-table">
+        <thead><tr><th>Account</th><th>Type</th><th>Financial Statement</th><th>Normal Balance</th></tr></thead>
+        <tbody>
+          <tr><td>Accounts Receivable</td><td>Permanent Asset</td><td>Balance Sheet</td><td>Debit</td></tr>
+          <tr><td>Allowance for Doubtful Accounts</td><td>Permanent <strong>Contra Asset</strong></td><td>Balance Sheet</td><td class="hi-red">Credit</td></tr>
+          <tr><td>Bad Debt Expense</td><td class="hi-ch7">Temporary Expense</td><td>Income Statement</td><td>Debit</td></tr>
+          <tr><td>Interest Receivable</td><td>Permanent Asset</td><td>Balance Sheet</td><td>Debit</td></tr>
+          <tr><td>Interest Revenue</td><td class="hi-ch7">Temporary Revenue</td><td>Income Statement</td><td>Credit</td></tr>
+          <tr><td>Notes Receivable</td><td>Permanent Asset</td><td>Balance Sheet</td><td>Debit</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="ref-section open">
+    <div class="ref-sec-hdr" onclick="toggleRef(this)"><span class="ref-sec-title">Journal Entry Patterns</span><span class="ref-chevron">▼</span></div>
+    <div class="ref-body">
+      <div class="ref-sub">Record Bad Debt Expense (end-of-period estimate)</div>
+      <div class="je-pattern"><div class="dr-line">Dr  Bad Debt Expense</div><div class="cr-line">Cr  Allowance for Doubtful Accounts</div></div>
+
+      <div class="ref-sub">Write-Off Uncollectible Account</div>
+      <div class="je-pattern"><div class="dr-line">Dr  Allowance for Doubtful Accounts</div><div class="cr-line">Cr  Accounts Receivable</div></div>
+      <div class="ref-note">No effect on net income or total assets. Both asset accounts offset.</div>
+
+      <div class="ref-sub">Recovery of Written-Off Account (2 steps)</div>
+      <div class="je-pattern">
+        <span class="lbl">Step 1 — reverse the write-off:</span>
+        <div class="dr-line">Dr  Accounts Receivable</div><div class="cr-line">Cr  Allowance for Doubtful Accounts</div>
+        <span class="lbl" style="margin-top:8px">Step 2 — record collection:</span>
+        <div class="dr-line">Dr  Cash</div><div class="cr-line">Cr  Accounts Receivable</div>
+      </div>
+
+      <div class="ref-sub">Accept / Issue a Note</div>
+      <div class="je-pattern"><div class="dr-line">Dr  Notes Receivable</div><div class="cr-line">Cr  Cash  (or Accounts Receivable if converting AR to note)</div></div>
+
+      <div class="ref-sub">Accrue Interest at Period-End</div>
+      <div class="je-pattern"><div class="dr-line">Dr  Interest Receivable</div><div class="cr-line">Cr  Interest Revenue</div></div>
+
+      <div class="ref-sub">Collect Note at Maturity</div>
+      <div class="je-pattern">
+        <div class="dr-line">Dr  Cash  (principal + ALL interest)</div>
+        <div class="cr-line">Cr  Notes Receivable  (principal)</div>
+        <div class="cr-line">Cr  Interest Receivable  (previously accrued)</div>
+        <div class="cr-line">Cr  Interest Revenue  (interest earned this period)</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="ref-section open">
+    <div class="ref-sec-hdr" onclick="toggleRef(this)"><span class="ref-sec-title">Bad Debt Method Comparison</span><span class="ref-chevron">▼</span></div>
+    <div class="ref-body">
+      <table class="ref-table">
+        <thead><tr><th>Feature</th><th>% of Sales</th><th>Aging / % of AR</th></tr></thead>
+        <tbody>
+          <tr><td>Calculates directly</td><td class="hi-amber">Bad Debt Expense</td><td class="hi-green">Ending Allowance Balance</td></tr>
+          <tr><td>Formula</td><td>Sales × % = BDE</td><td>Target − existing Cr (or + existing Dr) = BDE</td></tr>
+          <tr><td>Existing allowance affects BDE?</td><td class="hi-red">NO</td><td class="hi-green">YES — use T-account</td></tr>
+          <tr><td>Ending allowance</td><td>Existing ± BDE</td><td>Always = target</td></tr>
+        </tbody>
+      </table>
+      <div class="ref-warn">Aging trap: if allowance has a DEBIT balance → BDE = Target + Debit (you need extra to flip it to credit).</div>
+    </div>
+  </div>
+
+  <div class="ref-section open">
+    <div class="ref-sec-hdr" onclick="toggleRef(this)"><span class="ref-sec-title">Formulas</span><span class="ref-chevron">▼</span></div>
+    <div class="ref-body">
+      <div class="ref-formula">Interest Revenue  =  Principal × Annual Rate × (Months ÷ 12)
+AR Turnover       =  Net Credit Sales ÷ Average Accounts Receivable
+Average AR        =  (Beginning AR + Ending AR) ÷ 2
+Days to Collect   =  365 ÷ AR Turnover</div>
+      <div class="ref-note">When a note spans two accounting periods, split interest: Year 1 = P×R×(months in Yr1/12); Year 2 = remainder. Each piece goes to its own period.</div>
+    </div>
+  </div>
+</div>
+
+<!-- CH 9 -->
+<div class="ref-chapter">
+  <div class="ref-ch-header ch9">
+    <div><h2>Chapter 9 — Long-Term Assets &amp; Depreciation</h2><p>Straight-Line · DDB · Units of Production · Basket · Goodwill · Disposal</p></div>
+  </div>
+
+  <div class="ref-section open">
+    <div class="ref-sec-hdr" onclick="toggleRef(this)"><span class="ref-sec-title">Three Depreciation Methods</span><span class="ref-chevron">▼</span></div>
+    <div class="ref-body">
+      <table class="ref-table">
+        <thead><tr><th>Method</th><th>Rate / Formula</th><th>Uses Residual in Rate?</th><th>Same Every Year?</th></tr></thead>
+        <tbody>
+          <tr><td class="hi-acc">Straight-Line</td><td>(Cost − Residual) ÷ Life</td><td>Yes (subtract first)</td><td class="hi-green">Yes</td></tr>
+          <tr><td class="hi-amber">Units of Production</td><td>(Cost − Residual) ÷ Total Units × Actual Units</td><td>Yes (subtract first)</td><td class="hi-red">No — varies by usage</td></tr>
+          <tr><td class="hi-ch7">Double Declining Balance</td><td>Book Value × (2 ÷ Life)</td><td class="hi-red">No — ignored in rate</td><td class="hi-red">No — decreases each year</td></tr>
+        </tbody>
+      </table>
+      <div class="ref-formula">Straight-Line Annual Depr  =  (Cost − Residual) ÷ Useful Life
+
+UoP Rate/unit              =  (Cost − Residual) ÷ Total Estimated Units (or Hours)
+UoP Period Depr            =  Rate × Actual Units (or Hours) this period
+
+DDB Rate                   =  2 ÷ Useful Life
+DDB Yr 1                   =  Cost × DDB Rate
+DDB Yr 2                   =  (Cost − Yr1 Depr) × DDB Rate
+  → Apply to Book Value each year. STOP when BV = Residual.
+
+Book Value = Cost − Accumulated Depreciation</div>
+      <div class="ref-warn">DDB: Do NOT subtract residual when computing or applying the rate. Only stop when BV hits residual.</div>
+    </div>
+  </div>
+
+  <div class="ref-section open">
+    <div class="ref-sec-hdr" onclick="toggleRef(this)"><span class="ref-sec-title">Cost Capitalization Rules</span><span class="ref-chevron">▼</span></div>
+    <div class="ref-body">
+      <table class="ref-table">
+        <thead><tr><th>Cost Type</th><th>Treatment</th><th>Example</th></tr></thead>
+        <tbody>
+          <tr><td>Purchase price</td><td class="hi-green">Capitalize</td><td>Invoice price</td></tr>
+          <tr><td>Sales tax</td><td class="hi-green">Capitalize</td><td>Tax paid at purchase</td></tr>
+          <tr><td>Transportation / freight-in</td><td class="hi-green">Capitalize</td><td>Shipping to your location</td></tr>
+          <tr><td>Installation &amp; setup</td><td class="hi-green">Capitalize</td><td>Wiring, assembly before first use</td></tr>
+          <tr><td>Ordinary maintenance</td><td class="hi-red">Expense</td><td>Annual oil change, cleaning</td></tr>
+          <tr><td>Repairs after use begins</td><td class="hi-red">Expense</td><td>Fix broken part mid-life</td></tr>
+        </tbody>
+      </table>
+      <div class="ref-note">Rule: Capitalize everything needed to get the asset ready for its intended use. Expense everything that occurs after it's already in use.</div>
+      <div class="ref-sub">Depreciation Journal Entry</div>
+      <div class="je-pattern"><div class="dr-line">Dr  Depreciation Expense</div><div class="cr-line">Cr  Accumulated Depreciation</div></div>
+    </div>
+  </div>
+
+  <div class="ref-section open">
+    <div class="ref-sec-hdr" onclick="toggleRef(this)"><span class="ref-sec-title">Goodwill vs. Basket Purchase</span><span class="ref-chevron">▼</span></div>
+    <div class="ref-body">
+      <table class="ref-table">
+        <thead><tr><th></th><th>Goodwill (Pay MORE than FV)</th><th>Basket Purchase (Pay LESS than FV)</th></tr></thead>
+        <tbody>
+          <tr><td>Trigger</td><td>Price &gt; Total fair value of assets</td><td>Price &lt; Total fair value of assets</td></tr>
+          <tr><td>Assets recorded at</td><td>Full individual fair values</td><td>Proportional share of price paid</td></tr>
+          <tr><td>Extra account</td><td class="hi-ch7">Dr Goodwill (the excess)</td><td class="hi-red">No goodwill — values reduced</td></tr>
+        </tbody>
+      </table>
+      <div class="ref-formula">Basket allocation:
+  Asset share = (Asset FV ÷ Total FV) × Price Paid
+
+Goodwill:
+  Goodwill = Price Paid − Total Fair Value of Identifiable Assets</div>
+    </div>
+  </div>
+
+  <div class="ref-section open">
+    <div class="ref-sec-hdr" onclick="toggleRef(this)"><span class="ref-sec-title">Sale / Disposal of Long-Term Asset</span><span class="ref-chevron">▼</span></div>
+    <div class="ref-body">
+      <div class="ref-formula">Book Value   =  Cost − Accumulated Depreciation
+Gain or Loss =  Cash Received − Book Value
+  Positive  →  GAIN (credit, increases SE)
+  Negative  →  LOSS (debit, decreases SE)</div>
+      <div class="ref-sub">Journal Entry — Gain</div>
+      <div class="je-pattern">
+        <div class="dr-line">Dr  Cash  (amount received)</div>
+        <div class="dr-line">Dr  Accumulated Depreciation  (remove the balance)</div>
+        <div class="cr-line">Cr  Equipment / Asset  (remove original cost)</div>
+        <div class="cr-line">Cr  Gain on Sale of Asset  (plug)</div>
+      </div>
+      <div class="ref-sub">Journal Entry — Loss</div>
+      <div class="je-pattern">
+        <div class="dr-line">Dr  Cash  (amount received)</div>
+        <div class="dr-line">Dr  Accumulated Depreciation  (remove the balance)</div>
+        <div class="dr-line">Dr  Loss on Sale of Asset  (plug)</div>
+        <div class="cr-line">Cr  Equipment / Asset  (remove original cost)</div>
+      </div>
+      <div class="ref-warn">Always remove BOTH the asset's original cost (Cr Equipment) AND its accumulated depreciation (Dr Accum. Depr.) when disposing.</div>
+    </div>
+  </div>
+
+  <div class="ref-section open">
+    <div class="ref-sec-hdr" onclick="toggleRef(this)"><span class="ref-sec-title">Intangible Assets</span><span class="ref-chevron">▼</span></div>
+    <div class="ref-body">
+      <table class="ref-table">
+        <thead><tr><th>Name</th><th>Description</th><th>Life</th><th>Amortized?</th></tr></thead>
+        <tbody>
+          <tr><td>Patent</td><td>Exclusive right to make/sell an invention</td><td>Limited</td><td class="hi-green">Yes</td></tr>
+          <tr><td>Copyright</td><td>Exclusive right to publish/sell creative work</td><td>Limited</td><td class="hi-green">Yes</td></tr>
+          <tr><td>License / Franchise</td><td>Right to operate granted by government or company</td><td>Limited</td><td class="hi-green">Yes</td></tr>
+          <tr><td>Goodwill</td><td>Premium paid in acquisition above net asset FV</td><td>Indefinite</td><td class="hi-red">No</td></tr>
+          <tr><td>Trademark / Trade name</td><td>Exclusive use of a name, logo, or symbol</td><td>Indefinite</td><td class="hi-red">No</td></tr>
+        </tbody>
+      </table>
+      <div class="ref-note">Limited-life intangibles → amortized. Indefinite-life → NOT amortized, tested for impairment annually.</div>
+    </div>
+  </div>
+</div><!-- /ch9 -->
+</div><!-- /pane-ref -->
+</div><!-- /shell -->
+
+<script>
+// ══════════════════════════════════
+// UTILITIES
+// ══════════════════════════════════
+function shuffle(arr){const a=[...arr];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+function pick(arr,n){return shuffle(arr).slice(0,n);}
+function fmt(n){return (+n).toLocaleString('en-US',{minimumFractionDigits:0,maximumFractionDigits:2});}
+function switchTab(id,btn){
+  document.querySelectorAll('.tab-pane').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById('pane-'+id).classList.add('active');
+  btn.classList.add('active');
+}
+function toggleRef(hdr){hdr.closest('.ref-section').classList.toggle('open');}
+
+// ══════════════════════════════════
+// MC
+// ══════════════════════════════════
+let mcScore={ans:0,cor:0,wrg:0},mcFilter='all',mcActive=[];
+const MC_POOL=[
+  {ch:'ch7',trap:false,stem:'When prices are RISING, which inventory method produces the HIGHEST Cost of Goods Sold?',opts:['FIFO','LIFO','Average Cost','Specific ID'],ans:1,exp:'Under LIFO, the most recently purchased — most expensive — items go to COGS first. Rising prices → LIFO COGS is highest.',concept:'Ch.7: Rising prices → LIFO = highest COGS'},
+  {ch:'ch7',trap:false,stem:'When prices are RISING, which method produces the HIGHEST ending inventory value?',opts:['LIFO','Average Cost','FIFO','Specific ID'],ans:2,exp:'FIFO sends oldest (cheapest) costs to COGS, keeping newest (most expensive) in ending inventory.',concept:'Ch.7: Rising prices → FIFO ending inventory = highest'},
+  {ch:'ch7',trap:true,stem:'Under FIFO, which costs flow into COGS first?',opts:['Most recent costs','Oldest costs','Average costs','Lowest costs'],ans:1,exp:'FIFO = First In, First Out. Oldest costs go to COGS first. Start at the TOP of your inventory list.',concept:'Ch.7: FIFO COGS = oldest costs'},
+  {ch:'ch7',trap:true,stem:'Under LIFO, which costs remain in ending inventory?',opts:['Most recent (newest) costs','Oldest costs','Average costs','It depends on price trends'],ans:1,exp:'LIFO sends newest costs to COGS, leaving oldest costs in ending inventory.',concept:'Ch.7: LIFO ending inventory = oldest costs'},
+  {ch:'ch7',trap:false,stem:'Which inventory costing method smooths out the effects of price changes?',opts:['FIFO','LIFO','Average Cost (Weighted Average)','Specific ID'],ans:2,exp:'Average Cost uses a weighted average, spreading price changes evenly across COGS and ending inventory.',concept:'Ch.7: Average Cost = smooths price fluctuations'},
+  {ch:'ch7',trap:false,stem:'The formula for Goods Available for Sale is:',opts:['Beginning Inventory + Purchases','Ending Inventory + COGS','Sales Revenue − Gross Profit','Purchases − Returns'],ans:0,exp:'Goods Available for Sale = Beginning Inventory + All Purchases during the period.',concept:'Ch.7: GAS = Beg. Inventory + Purchases'},
+  {ch:'ch7',trap:true,stem:'Beginning Inventory = $5,000, Purchases = $20,000, Ending Inventory = $7,000. What is COGS?',opts:['$18,000','$12,000','$25,000','$27,000'],ans:0,exp:'COGS = $5,000 + $20,000 − $7,000 = $18,000.',concept:'Ch.7: COGS = Beg. + Purchases − Ending'},
+  {ch:'ch7',trap:false,stem:'Inventory Turnover is calculated as:',opts:['COGS ÷ Average Inventory','Sales ÷ Ending Inventory','Gross Profit ÷ COGS','Average Inventory ÷ COGS'],ans:0,exp:'Inventory Turnover = COGS ÷ Average Inventory. Average Inventory = (Beginning + Ending) ÷ 2.',concept:'Ch.7: Inv. Turnover = COGS ÷ Avg Inventory'},
+  {ch:'ch7',trap:false,stem:'Days to Sell inventory is calculated as:',opts:['365 ÷ Inventory Turnover','Inventory Turnover ÷ 365','COGS ÷ 365','365 × Inventory Turnover'],ans:0,exp:'Days to Sell = 365 ÷ Inventory Turnover.',concept:'Ch.7: Days to Sell = 365 ÷ Turnover'},
+  {ch:'ch7',trap:false,stem:'Inventory is classified as what type of account?',opts:['Current asset','Long-term asset','Current liability','Contra asset'],ans:0,exp:'Inventory is a current asset — expected to convert to cash within one year.',concept:'Ch.7: Inventory = current asset (permanent)'},
+  {ch:'ch7',trap:false,stem:'Cost of Goods Sold is what type of account?',opts:['Temporary expense (Income Statement)','Permanent asset','Temporary revenue','Permanent liability'],ans:0,exp:'COGS is a temporary expense on the Income Statement, closed at year-end.',concept:'Ch.7: COGS = temporary, Income Statement'},
+  {ch:'ch7',trap:true,stem:'When prices are DECLINING, which method produces the LOWEST ending inventory value?',opts:['LIFO','FIFO','Average Cost','All methods give the same result'],ans:1,exp:'Declining prices: FIFO sends oldest (highest) costs to COGS, keeping newest (cheapest) in ending inventory → FIFO = lowest ending inventory.',concept:'Ch.7: Declining prices → FIFO = lowest ending inventory'},
+  {ch:'ch7',trap:false,stem:'Which costing method tracks the actual cost of each individual item sold?',opts:['FIFO','Average Cost','Specific Identification','LIFO'],ans:2,exp:'Specific ID tracks each individual item and assigns its actual cost to COGS when sold.',concept:'Ch.7: Specific ID = actual cost per item'},
+  {ch:'ch7',trap:false,stem:'Average cost per unit is calculated as:',opts:['Total cost of goods available ÷ Total units available','COGS ÷ Units sold','Ending inventory cost ÷ Units remaining','Beginning inventory ÷ Total purchases'],ans:0,exp:'Avg Cost/unit = Total cost of goods available ÷ Total units available.',concept:'Ch.7: Avg cost = Total cost ÷ Total units available'},
+  {ch:'ch8',trap:true,stem:'When a company writes off a specific uncollectible account, what is the effect on NET INCOME?',opts:['Net income decreases','Net income increases','No effect on net income','Depends on the amount'],ans:2,exp:'Write-off: Dr Allowance / Cr AR. Both asset accounts — no expense recorded, so net income is NOT affected.',concept:'Ch.8: Write-off has NO effect on net income'},
+  {ch:'ch8',trap:true,stem:'When a company writes off a specific uncollectible account, what is the effect on TOTAL ASSETS?',opts:['Total assets decrease','Total assets increase','No effect on total assets','Total assets decrease by book value'],ans:2,exp:'Allowance increases (contra asset ↑, reducing net AR) while AR decreases by same amount. Net AR and total assets unchanged.',concept:'Ch.8: Write-off has NO effect on total assets'},
+  {ch:'ch8',trap:false,stem:'Bad Debt Expense is what type of account?',opts:['Temporary expense (Income Statement)','Permanent contra asset','Permanent asset','Temporary revenue'],ans:0,exp:'Bad Debt Expense is a temporary account on the Income Statement.',concept:'Ch.8: Bad Debt Expense = temporary, Income Statement'},
+  {ch:'ch8',trap:false,stem:'Allowance for Doubtful Accounts is what type of account?',opts:['Temporary expense','Permanent contra asset (Balance Sheet)','Permanent liability','Permanent revenue'],ans:1,exp:'Allowance for Doubtful Accounts is a permanent contra asset with a normal CREDIT balance, subtracted from AR on the balance sheet.',concept:'Ch.8: Allowance = permanent contra asset, Balance Sheet'},
+  {ch:'ch8',trap:false,stem:'Interest Receivable is classified as:',opts:['Temporary (Income Statement)','Permanent asset (Balance Sheet)','Permanent liability','Temporary contra asset'],ans:1,exp:'Interest Receivable is a permanent current asset on the Balance Sheet.',concept:'Ch.8: Interest Receivable = permanent asset, Balance Sheet'},
+  {ch:'ch8',trap:false,stem:'Interest Revenue is classified as:',opts:['Permanent asset','Permanent liability','Temporary revenue (Income Statement)','Temporary expense'],ans:2,exp:'Interest Revenue is a temporary revenue account on the Income Statement.',concept:'Ch.8: Interest Revenue = temporary, Income Statement'},
+  {ch:'ch8',trap:true,stem:'Under the % of Sales method, credit sales = $300,000, estimate 2% uncollectible, allowance has $500 CREDIT balance. What is Bad Debt Expense?',opts:['$5,500','$6,500','$6,000','$5,000'],ans:2,exp:'Under % of Sales: BDE = $300,000 × 2% = $6,000. Existing allowance does NOT change the expense.',concept:'Ch.8: % of Sales → BDE = Sales × %. Existing balance irrelevant.'},
+  {ch:'ch8',trap:true,stem:'Under the AGING method, estimated ending Allowance = $4,000. Allowance currently has $600 CREDIT balance. What is Bad Debt Expense?',opts:['$4,600','$3,400','$4,000','$600'],ans:1,exp:'Aging sets ending balance ($4,000). Existing credit = $600. BDE = $4,000 − $600 = $3,400.',concept:'Ch.8: Aging → BDE = Target − existing credit'},
+  {ch:'ch8',trap:true,stem:'Under the AGING method, estimated ending Allowance = $4,000. Allowance has $600 DEBIT balance. What is Bad Debt Expense?',opts:['$3,400','$4,000','$4,600','$600'],ans:2,exp:'Debit balance means BDE must flip it + hit target. BDE = $4,000 + $600 = $4,600.',concept:'Ch.8: Debit balance → BDE = Target + existing debit'},
+  {ch:'ch8',trap:false,stem:'To record the RECOVERY of a previously written-off account, how many journal entries are required?',opts:['One entry','Two entries','Three entries','None — reversing entry only'],ans:1,exp:'Recovery = TWO entries: (1) Reverse write-off: Dr AR / Cr Allowance. (2) Record cash: Dr Cash / Cr AR.',concept:'Ch.8: Recovery = 2 JEs'},
+  {ch:'ch8',trap:false,stem:'Accounts Receivable Turnover is calculated as:',opts:['Net Credit Sales ÷ Average AR','COGS ÷ Average AR','Average AR ÷ Net Sales','365 ÷ Average AR'],ans:0,exp:'AR Turnover = Net Credit Sales ÷ Average Accounts Receivable.',concept:'Ch.8: AR Turnover = Net Credit Sales ÷ Avg AR'},
+  {ch:'ch8',trap:false,stem:'Days to Collect is calculated as:',opts:['365 ÷ AR Turnover','AR Turnover × 365','365 ÷ Net Sales','COGS ÷ 365'],ans:0,exp:'Days to Collect = 365 ÷ Accounts Receivable Turnover.',concept:'Ch.8: Days to Collect = 365 ÷ AR Turnover'},
+  {ch:'ch8',trap:false,stem:'The formula for interest on a note is:',opts:['Principal × Rate × Time','Principal + Rate + Time','Principal ÷ Rate × Time','Rate × Time only'],ans:0,exp:'Interest = Principal × Annual Rate × (Months/12).',concept:'Ch.8: Interest = P × R × (months/12)'},
+  {ch:'ch8',trap:true,stem:'A $6,000, 8%, 9-month note signed April 1. What is interest revenue recognized by December 31?',opts:['$480','$360','$240','$60'],ans:1,exp:'April 1 to Dec 31 = 9 months. Interest = $6,000 × 8% × 9/12 = $360.',concept:'Ch.8: Count months carefully when note spans year-end'},
+  {ch:'ch8',trap:false,stem:'When a note is accepted to settle an existing AR, the journal entry is:',opts:['Dr Notes Receivable / Cr Cash','Dr Notes Receivable / Cr Accounts Receivable','Dr Cash / Cr Notes Receivable','Dr AR / Cr Notes Receivable'],ans:1,exp:'Converting AR to note: Dr Notes Receivable / Cr Accounts Receivable.',concept:'Ch.8: AR → Note: Dr Notes Rec / Cr AR'},
+  {ch:'ch9',trap:false,stem:'Under Double Declining Balance, residual value is:',opts:['Used to compute the annual rate','Subtracted before applying the rate','Ignored initially; stop when Book Value = Residual','Added to the depreciable base'],ans:2,exp:'DDB: do NOT subtract residual in the rate or calculation. Stop depreciating when Book Value reaches residual.',concept:'Ch.9: DDB ignores residual in rate — stop when BV = residual'},
+  {ch:'ch9',trap:false,stem:'Which depreciation method produces the same expense amount every year?',opts:['Double Declining Balance','Units of Production','Straight Line','All methods'],ans:2,exp:'Straight Line = (Cost − Residual) ÷ Life. Fixed amount every year.',concept:'Ch.9: Straight Line = same expense every year'},
+  {ch:'ch9',trap:false,stem:'Book value of a long-term asset equals:',opts:['Cost + Accumulated Depreciation','Cost − Accumulated Depreciation','Cost − Residual Value','Accumulated Depreciation ÷ Life'],ans:1,exp:'Book Value = Cost − Accumulated Depreciation.',concept:'Ch.9: Book Value = Cost − Accum. Depr.'},
+  {ch:'ch9',trap:true,stem:'The DDB rate for an asset with a 5-year life is:',opts:['20%','40%','10%','25%'],ans:1,exp:'DDB rate = 2 ÷ Life = 2 ÷ 5 = 40%. Double the straight-line rate of 20%.',concept:'Ch.9: DDB rate = 2 ÷ Life'},
+  {ch:'ch9',trap:false,stem:'Which costs are capitalized when purchasing equipment?',opts:['Only the purchase price','Purchase price + sales tax + transportation + installation','Purchase price + annual maintenance','Only costs paid in cash'],ans:1,exp:'Capitalize ALL costs to get the asset ready: price, tax, transportation, installation. Maintenance after use = expense.',concept:'Ch.9: Capitalize = all costs before first use'},
+  {ch:'ch9',trap:true,stem:'Annual maintenance costs on equipment after it is in use are:',opts:['Capitalized (added to asset cost)','Expensed in the period incurred','Depreciated over useful life','Added to accumulated depreciation'],ans:1,exp:'Post-use maintenance is an ordinary expense in the current period, not capitalized.',concept:'Ch.9: Maintenance after use = expense'},
+  {ch:'ch9',trap:false,stem:'Goodwill arises when a company:',opts:['Purchases land below appraised value','Pays MORE than fair value of identifiable net assets in an acquisition','Develops a great reputation internally','Records amortization on intangibles'],ans:1,exp:'Goodwill = premium paid over FV of identifiable assets. Only recorded in actual purchase transactions.',concept:'Ch.9: Goodwill = paying more than FV of identifiable assets'},
+  {ch:'ch9',trap:false,stem:'In a basket purchase where price paid is LESS than total fair value, assets are recorded at:',opts:['Full fair value, recording a gain','Proportional share of actual price paid (relative FMV)','Cost minus goodwill','The lowest individual FV'],ans:1,exp:'Pay less than FV → allocate actual price using relative FMV. No goodwill recorded.',concept:'Ch.9: Basket purchase → allocate by relative FMV. No goodwill.'},
+  {ch:'ch9',trap:true,stem:'When selling a long-term asset, which accounts are removed?',opts:['Only the original cost','Only accumulated depreciation','Both original cost (credit) AND accumulated depreciation (debit)','Book value only'],ans:2,exp:'Always remove BOTH: Dr Accum. Depr. and Cr Equipment, plus record cash and gain/loss.',concept:'Ch.9: Disposal removes BOTH cost and accum. depr.'},
+  {ch:'ch9',trap:false,stem:'Equipment sold for $8,000. Original cost $15,000, accumulated depreciation $9,000. Result?',opts:['$2,000 gain','$2,000 loss','$7,000 gain','$1,000 gain'],ans:0,exp:'Book Value = $15,000 − $9,000 = $6,000. Gain = $8,000 − $6,000 = $2,000.',concept:'Ch.9: Gain/Loss = Cash − Book Value'},
+  {ch:'ch9',trap:false,stem:'Equipment sold for $4,000. Original cost $12,000, accumulated depreciation $7,000. Result?',opts:['$1,000 gain','$1,000 loss','$4,000 gain','$3,000 loss'],ans:1,exp:'Book Value = $12,000 − $7,000 = $5,000. Cash $4,000 < BV $5,000 → Loss = $1,000.',concept:'Ch.9: Gain/Loss = Cash − Book Value (negative = loss)'},
+  {ch:'ch9',trap:false,stem:'Land is NOT depreciated because:',opts:['It has residual equal to its cost','It is an intangible asset','It has an indefinite useful life and does not get used up','It is fully expensed when purchased'],ans:2,exp:'Land has an indefinite life — it does not wear out. No depreciation taken.',concept:'Ch.9: Land = not depreciated (indefinite life)'},
+  {ch:'ch9',trap:false,stem:'A patent is classified as:',opts:['Tangible long-term asset','Current asset','Intangible with limited life (amortized)','Intangible with indefinite life (not amortized)'],ans:2,exp:'Patent is a limited-life intangible that is amortized over its useful life.',concept:'Ch.9: Patent = limited-life intangible, amortized'},
+  {ch:'ch9',trap:true,stem:'Goodwill and trademarks are:',opts:['Amortized over 40 years','Amortized over estimated useful life','NOT amortized','Depreciated using straight line'],ans:2,exp:'Indefinite-life intangibles (goodwill, trademarks) are NOT amortized. Tested for impairment annually.',concept:'Ch.9: Indefinite-life intangibles = NOT amortized'},
+  {ch:'ch9',trap:false,stem:'Accumulated Depreciation is best described as:',opts:['An expense on the income statement','A liability','A contra asset reducing book value','A revenue account'],ans:2,exp:'Accumulated Depreciation is a contra asset (normal credit balance), subtracted from the asset\'s cost to show book value.',concept:'Ch.9: Accum. Depr. = contra asset, credit balance'},
+  {ch:'ch9',trap:false,stem:'Under Units of Production, depreciation expense each period is based on:',opts:['The passage of time','Actual usage (hours, units)','The book value of the asset','A fixed declining rate'],ans:1,exp:'UoP depreciation = Rate per unit × Actual units/hours used that period.',concept:'Ch.9: UoP = based on actual usage each period'},
+];
+
+function mcSetFilter(f,btn){
+  mcFilter=f;document.querySelectorAll('.toolbar .tag-btn').forEach(b=>b.classList.remove('on'));btn.classList.add('on');loadMC();
+}
+function loadMC(){
+  let pool=mcFilter==='all'?MC_POOL:MC_POOL.filter(q=>q.ch===mcFilter);
+  mcActive=pick(pool,Math.min(25,pool.length));renderMC();
+}
+function renderMC(){
+  const c=document.getElementById('mc-container');c.innerHTML='';
+  const poolSize=MC_POOL.filter(q=>mcFilter==='all'||q.ch===mcFilter).length;
+  document.getElementById('mc-count').textContent='Showing '+mcActive.length+' of '+poolSize+' questions in pool';
+  mcActive.forEach((q,i)=>{
+    const shuffledOpts=shuffle(q.opts.map((o,oi)=>({text:o,orig:oi})));
+    const newAns=shuffledOpts.findIndex(o=>o.orig===q.ans);
+    const card=document.createElement('div');card.className='qcard';card.id='mc-card-'+i;
+    let optsHtml=shuffledOpts.map((o,oi)=>`<button class="opt" onclick="checkMC(${i},${oi},${newAns},'mc-card-${i}','mc-fb-${i}')">${String.fromCharCode(65+oi)}. ${o.text}</button>`).join('');
+    card.innerHTML=`<div class="qmeta"><span class="qbadge ${q.ch}">${q.ch.replace('ch','Ch. ')}</span><span class="qbadge mc">MC</span>${q.trap?'<span class="trap-tag">⚠ trap</span>':''}</div><div class="qstem"><strong>${i+1}.</strong> ${q.stem}</div><div class="opts">${optsHtml}</div><div class="feedback" id="mc-fb-${i}"><div class="fb-label"></div><div class="fb-exp"></div><div class="fb-concept"></div></div>`;
+    c.appendChild(card);
+  });
+}
+function checkMC(qi,chosen,correct,cardId,fbId){
+  const card=document.getElementById(cardId);const fb=document.getElementById(fbId);
+  card.querySelectorAll('.opt').forEach(b=>b.disabled=true);
+  card.querySelectorAll('.opt')[chosen].classList.add('chosen',chosen===correct?'right':'wrong');
+  if(chosen!==correct)card.querySelectorAll('.opt')[correct].classList.add('reveal');
+  const q=mcActive[qi];const right=chosen===correct;
+  fb.className='feedback '+(right?'right':'wrong');
+  fb.querySelector('.fb-label').textContent=right?'✓ Correct':'✗ Incorrect';
+  fb.querySelector('.fb-exp').textContent=q.exp;
+  fb.querySelector('.fb-concept').textContent=q.concept;
+  fb.style.display='block';
+  card.classList.add(right?'done-right':'done-wrong');
+  mcScore.ans++;if(right)mcScore.cor++;else mcScore.wrg++;updateMCScore();
+}
+function updateMCScore(){
+  document.getElementById('mc-ans').textContent=mcScore.ans;document.getElementById('mc-cor').textContent=mcScore.cor;
+  document.getElementById('mc-wrg').textContent=mcScore.wrg;document.getElementById('mc-pct').textContent=mcScore.ans?Math.round(mcScore.cor/mcScore.ans*100)+'%':'—';
+}
+function resetMC(){mcScore={ans:0,cor:0,wrg:0};updateMCScore();loadMC();}
+
+// ══════════════════════════════════
+// CALC
+// ══════════════════════════════════
+let calcScore={ans:0,cor:0,wrg:0},calcActive=[];
+function genCalcPool(){
+  const r=(lo,hi,step=1)=>lo+Math.floor(Math.random()*Math.floor((hi-lo)/step+1))*step;
+  const c7_bi=r(2,4)*1000,c7_bp=r(10,30,5),c7_pu=r(3,6)*1000,c7_pp=c7_bp+r(2,8,2);
+  const c7_sold=r(Math.round((c7_bi+c7_pu)*0.4),Math.round((c7_bi+c7_pu)*0.65),500);
+  const c7_gaf_units=c7_bi+c7_pu,c7_gaf_cost=c7_bi*c7_bp+c7_pu*c7_pp;
+  const c7_end_units=c7_gaf_units-c7_sold,c7_avg=c7_gaf_cost/c7_gaf_units;
+  const c7_fifo_cogs=c7_bi*c7_bp+Math.max(0,c7_sold-c7_bi)*c7_pp;
+  const c7_lifo_cogs=Math.min(c7_sold,c7_pu)*c7_pp+Math.max(0,c7_sold-c7_pu)*c7_bp;
+  const c7_avg_cogs=Math.round(c7_avg*c7_sold);
+  const c7_fifo_ei=c7_end_units*c7_pp;
+  const itBeg=r(10,25)*1000,itEnd=r(10,25)*1000,itCOGS=r(80,200)*1000;
+  const itAvg=(itBeg+itEnd)/2,itTO=(itCOGS/itAvg).toFixed(2),itDays=(365/(itCOGS/itAvg)).toFixed(1);
+  const s8_sales=r(200,600)*1000,s8_pct=r(1,3)*0.5;
+  const s8_bde=Math.round(s8_sales*s8_pct/100);
+  const s8_target=r(3,15)*1000,s8_exist_cr=r(2,10)*100,s8_bde_cr=s8_target-s8_exist_cr;
+  const s8_exist_dr=r(2,10)*100,s8_bde_dr=s8_target+s8_exist_dr;
+  const ir_p=r(3,12)*1000,ir_r=r(4,10),ir_mo=r(3,9);
+  const ir_int=Math.round(ir_p*ir_r/100*ir_mo/12);
+  const c9_cost=r(10,50)*1000,c9_res=r(1,5)*1000,c9_life=r(5,10);
+  const c9_sl=Math.round((c9_cost-c9_res)/c9_life),c9_yr=r(2,c9_life-1);
+  const c9_acc=c9_sl*c9_yr,c9_bv=c9_cost-c9_acc;
+  const d_cost=r(15,40)*1000,d_res=r(1,4)*1000,d_life=r(5,8);
+  const d_rate=2/d_life,d_y1=Math.round(d_cost*d_rate),d_y2=Math.round((d_cost-d_y1)*d_rate);
+  const d_acc2=d_y1+d_y2,d_bv2=d_cost-d_acc2;
+  const up_cost=r(20,60)*1000,up_res=r(2,5)*1000,up_hrs=r(40,100)*1000;
+  const up_rate=(up_cost-up_res)/up_hrs;
+  const up_y1h=r(3,8)*1000,up_y2h=r(3,8)*1000;
+  const up_y2d=Math.round(up_y2h*up_rate),up_acc=Math.round((up_y1h+up_y2h)*up_rate),up_bv=up_cost-up_acc;
+  const cap_p=r(20,80)*1000,cap_t=r(5,20)*100,cap_tr=r(2,10)*100,cap_i=r(3,12)*100;
+  const cap_tot=cap_p+cap_t+cap_tr+cap_i;
+  const s_cost=r(10,40)*1000,s_acc=r(Math.round(s_cost*0.3),Math.round(s_cost*0.7),500);
+  const s_bv=s_cost-s_acc,s_gain=Math.random()>0.5,s_cash=s_gain?s_bv+r(1,5)*500:s_bv-r(1,5)*500,s_gl=s_cash-s_bv;
+  // ── Quiz-exact new variants ──
+  // Ch9: cash-discount capitalization (Q1 quiz style)
+  const disc_list=r(50,150)*1000,disc_pct=[2,3,5][Math.floor(Math.random()*3)];
+  const disc_freight=r(5,15)*100,disc_train=r(3,10)*100,disc_ins=r(2,8)*100;
+  const disc_net=Math.round(disc_list*(1-disc_pct/100));
+  const disc_cap=disc_net+disc_freight+disc_train;
+  // Ch9: book value at year N — reuses c9 vars (c9_bv already computed)
+  // Ch9: units-of-activity ACCUMULATED depr — reuses up vars (up_acc already computed)
+  // Ch9: asset sale → retained earnings
+  const re_eq=r(8,30)*1000,re_acc2=r(3,7)*1000;
+  const re_bv2=re_eq-re_acc2,re_cash2=re_bv2+(Math.random()>0.5?1:-1)*r(1,4)*500;
+  const re_gl2=re_cash2-re_bv2,re_start=r(10,50)*1000,re_end=re_start+re_gl2;
+  // Ch7: LIFO ending inventory — reuses c7 vars
+  const c7_lifo_ei=c7_gaf_cost-c7_lifo_cogs;
+  // Ch7 (ch8 tab): AR balance tracker
+  const ar_beg=r(500,2000,100),ar_sales2=r(2000,6000,500),ar_coll=r(800,3500,500),ar_wo2=r(100,500,100);
+  const ar_end=ar_beg+ar_sales2-ar_coll-ar_wo2;
+  // Ch7 (ch8 tab): % of Sales ending allowance balance
+  const pos_sales=r(100,500)*1000,pos_rate=r(1,4)*0.5;
+  const pos_bde=Math.round(pos_sales*pos_rate/100),pos_exist=r(2,8)*100;
+  const pos_endallow=pos_exist+pos_bde;
+  // Ch7 (ch8 tab): aging reported target balance (two-bucket)
+  const ag2_young=r(50,150)*1000,ag2_ypct=[6,8,9,10][Math.floor(Math.random()*4)];
+  const ag2_old=r(5,20)*1000,ag2_opct=[25,30,35,40][Math.floor(Math.random()*4)];
+  const ag2_target=Math.round(ag2_young*ag2_ypct/100+ag2_old*ag2_opct/100),ag2_exist=r(1,5)*1000;
+  // Ch7 (ch8 tab): split-year interest revenue
+  const sy_mo=[3,4,5,6,7][Math.floor(Math.random()*5)];
+  const sy_moName=['March','April','May','June','July'][sy_mo-3];
+  const sy_p=r(4,15)*1000,sy_r=r(6,12);
+  const sy_y1mo=12-sy_mo+1,sy_y2mo=12-sy_y1mo;
+  const sy_total=Math.round(sy_p*sy_r/100);
+  const sy_y1=Math.round(sy_total*sy_y1mo/12),sy_y2=sy_total-sy_y1;
+  // Ch9: fully-depreciated asset sale → SE change (Q5 quiz style)
+  const fd_life=r(5,10),fd_res=r(5,20)*100;
+  const fd_cost=fd_res+r(5,20)*fd_life*100;
+  const fd_ann=Math.round((fd_cost-fd_res)/fd_life);
+  const fd_acc=fd_ann*fd_life; // fully depreciated
+  const fd_bv=fd_cost-fd_acc; // equals residual
+  const fd_cash=fd_bv+r(1,8)*100*(Math.random()>0.4?1:-1);
+  const fd_gl=fd_cash-fd_bv; // gain if positive, loss if negative
+  // Ch9: basket purchase + pre-use renovation → building debit (Q1 quiz style)
+  const bp2_total=r(100,400)*1000,bp2_bpct=[55,60,65,66,70,75][Math.floor(Math.random()*6)];
+  const bp2_bldg_share=Math.round(bp2_total*bp2_bpct/100);
+  const bp2_land_share=bp2_total-bp2_bldg_share;
+  const bp2_reno=r(20,100)*1000;
+  const bp2_bldg_total=bp2_bldg_share+bp2_reno;
+  // Ch7: Beth weighted average — gross margin per unit
+  const beth_wa1=r(3,12),beth_wa2=r(5,18),beth_wsp=r(20,40);
+  const beth_wavg=(beth_wa1+beth_wa2)/2;
+  const beth_wgm=parseFloat((beth_wsp-beth_wavg).toFixed(2));
+  // Ch7: Toby weighted average COGS
+  const twa_bi_u=r(100,200,10),twa_bi_c=r(3,7),twa_pu_u=r(40,80,10),twa_pu_c=r(5,10);
+  const twa_total_u=twa_bi_u+twa_pu_u,twa_total_c=twa_bi_u*twa_bi_c+twa_pu_u*twa_pu_c;
+  const twa_avg_c=twa_total_c/twa_total_u;
+  const twa_end_u=r(20,50,5),twa_sold=twa_total_u-twa_end_u,twa_cogs=Math.round(twa_avg_c*twa_sold);
+  // Ch8: Potato AR balance after write-off (BDE does NOT touch AR)
+  const pot_ar=r(2000,4000,100),pot_allow=r(300,600,50);
+  const pot_wo2=r(400,800,50),pot_bde2=r(600,1200,50);
+  const pot_ar_end=pot_ar-pot_wo2;
+  return[
+    {ch:'ch7',stem:`A company had:\n• Beginning inventory: ${fmt(c7_bi)} units @ $${c7_bp}\n• Purchased: ${fmt(c7_pu)} units @ $${c7_pp}\n• Total units sold: ${fmt(c7_sold)}\n\nUsing FIFO, what is Cost of Goods Sold?`,hint:'Set up goods available. FIFO COGS starts from oldest (top) costs.',answer:c7_fifo_cogs,tol:2,steps:`Goods Available: ${fmt(c7_bi)}×$${c7_bp}=$${fmt(c7_bi*c7_bp)} | ${fmt(c7_pu)}×$${c7_pp}=$${fmt(c7_pu*c7_pp)}\nTotal: ${fmt(c7_gaf_units)} units / $${fmt(c7_gaf_cost)}\n\nFIFO COGS:\n  ${fmt(c7_bi)} × $${c7_bp} = $${fmt(c7_bi*c7_bp)}\n  ${fmt(Math.max(0,c7_sold-c7_bi))} × $${c7_pp} = $${fmt(Math.max(0,c7_sold-c7_bi)*c7_pp)}\nCOGS = $${fmt(c7_fifo_cogs)}\nEnding Inv = ${fmt(c7_end_units)} × $${c7_pp} = $${fmt(c7_fifo_ei)}`},
+    {ch:'ch7',stem:`Same data:\n• Beginning: ${fmt(c7_bi)} units @ $${c7_bp}\n• Purchased: ${fmt(c7_pu)} units @ $${c7_pp}\n• Sold: ${fmt(c7_sold)} units\n\nUsing LIFO, what is Cost of Goods Sold?`,hint:'LIFO COGS starts from newest (bottom) costs.',answer:c7_lifo_cogs,tol:2,steps:`LIFO COGS:\n  ${fmt(Math.min(c7_sold,c7_pu))} × $${c7_pp} = $${fmt(Math.min(c7_sold,c7_pu)*c7_pp)}\n  ${fmt(Math.max(0,c7_sold-c7_pu))} × $${c7_bp} = $${fmt(Math.max(0,c7_sold-c7_pu)*c7_bp)}\nCOGS = $${fmt(c7_lifo_cogs)}\nEnding Inv = $${fmt(c7_gaf_cost-c7_lifo_cogs)}`},
+    {ch:'ch7',stem:`Same data:\n• Beginning: ${fmt(c7_bi)} units @ $${c7_bp}\n• Purchased: ${fmt(c7_pu)} units @ $${c7_pp}\n• Sold: ${fmt(c7_sold)} units\n\nUsing Average Cost, what is COGS?`,hint:'Avg cost/unit = Total goods available cost ÷ Total units available.',answer:c7_avg_cogs,tol:5,steps:`Total cost = $${fmt(c7_gaf_cost)} | Total units = ${fmt(c7_gaf_units)}\nAvg cost/unit = $${c7_avg.toFixed(2)}\nCOGS = ${fmt(c7_sold)} × $${c7_avg.toFixed(2)} = $${fmt(c7_avg_cogs)}`},
+    {ch:'ch7',stem:`Beginning inventory = $${fmt(itBeg)}\nEnding inventory = $${fmt(itEnd)}\nCost of Goods Sold = $${fmt(itCOGS)}\n\nWhat is Inventory Turnover? (2 decimals)`,hint:'Turnover = COGS ÷ Avg Inventory. Avg = (Beg + End) ÷ 2.',answer:parseFloat(itTO),tol:0.05,steps:`Avg Inv = ($${fmt(itBeg)} + $${fmt(itEnd)}) ÷ 2 = $${fmt(itAvg)}\nTurnover = $${fmt(itCOGS)} ÷ $${fmt(itAvg)} = ${itTO}×\nDays to Sell = 365 ÷ ${itTO} = ${itDays} days`},
+    {ch:'ch8',stem:`Credit sales = $${fmt(s8_sales)}\nEstimate ${s8_pct}% uncollectible\n\nUsing % of Sales, what is Bad Debt Expense?`,hint:'BDE = Sales × %. Existing allowance does NOT affect BDE.',answer:s8_bde,tol:1,steps:`BDE = $${fmt(s8_sales)} × ${s8_pct}% = $${fmt(s8_bde)}\nUnder % of Sales, BDE = Sales × % regardless of allowance balance.`},
+    {ch:'ch8',stem:`Aging analysis: ending Allowance balance should be $${fmt(s8_target)}.\nAllowance currently has $${fmt(s8_exist_cr)} CREDIT balance.\n\nWhat is Bad Debt Expense?`,hint:'Aging sets target ending balance. BDE = Target − Existing Credit.',answer:s8_bde_cr,tol:1,steps:`Target = $${fmt(s8_target)} credit | Existing = $${fmt(s8_exist_cr)} credit\nBDE = $${fmt(s8_target)} − $${fmt(s8_exist_cr)} = $${fmt(s8_bde_cr)}\nEnding allowance = $${fmt(s8_target)}`},
+    {ch:'ch8',stem:`Aging analysis: ending Allowance balance should be $${fmt(s8_target)}.\nAllowance has $${fmt(s8_exist_dr)} DEBIT balance.\n\nWhat is Bad Debt Expense?`,hint:'Debit balance is wrong side! BDE = Target + Existing Debit.',answer:s8_bde_dr,tol:1,steps:`Debit balance = $${fmt(s8_exist_dr)} (wrong side)\nBDE = $${fmt(s8_target)} + $${fmt(s8_exist_dr)} = $${fmt(s8_bde_dr)}\nEnding allowance still = $${fmt(s8_target)}`},
+    {ch:'ch8',stem:`Note: $${fmt(ir_p)} principal, ${ir_r}% annual rate, ${ir_mo}-month term.\n\nWhat is the total interest revenue over the note's life?`,hint:'Interest = Principal × Rate × (months/12).',answer:ir_int,tol:1,steps:`Interest = $${fmt(ir_p)} × ${ir_r}% × ${ir_mo}/12 = $${fmt(ir_int)}`},
+    {ch:'ch9',stem:`Equipment: cost $${fmt(c9_cost)}, residual $${fmt(c9_res)}, life ${c9_life} years (straight-line).\n\nWhat is depreciation expense in year ${c9_yr}?`,hint:'SL = (Cost − Residual) ÷ Life. Same every year.',answer:c9_sl,tol:1,steps:`Depreciable base = $${fmt(c9_cost)} − $${fmt(c9_res)} = $${fmt(c9_cost-c9_res)}\nAnnual depr = $${fmt(c9_cost-c9_res)} ÷ ${c9_life} = $${fmt(c9_sl)}\nAccum. Depr yr ${c9_yr} = $${fmt(c9_sl)} × ${c9_yr} = $${fmt(c9_acc)}\nBook Value = $${fmt(c9_cost)} − $${fmt(c9_acc)} = $${fmt(c9_bv)}`},
+    {ch:'ch9',stem:`Equipment: cost $${fmt(d_cost)}, residual $${fmt(d_res)}, life ${d_life} years.\n\nUsing Double Declining Balance, what is depreciation expense in YEAR 2?`,hint:'DDB rate = 2 ÷ life. Apply to Book Value. Calculate Year 1 first.',answer:d_y2,tol:2,steps:`DDB Rate = 2 ÷ ${d_life} = ${(d_rate*100).toFixed(1)}%\nYear 1: $${fmt(d_cost)} × ${(d_rate*100).toFixed(1)}% = $${fmt(d_y1)} | BV = $${fmt(d_cost-d_y1)}\nYear 2: $${fmt(d_cost-d_y1)} × ${(d_rate*100).toFixed(1)}% = $${fmt(d_y2)}\nAccum = $${fmt(d_acc2)} | BV = $${fmt(d_bv2)}`},
+    {ch:'ch9',stem:`Equipment: cost $${fmt(up_cost)}, residual $${fmt(up_res)}, total life ${fmt(up_hrs)} hours.\nYear 1: ${fmt(up_y1h)} hrs | Year 2: ${fmt(up_y2h)} hrs\n\nUsing Units of Production, what is Year 2 depreciation expense?`,hint:'Rate = (Cost − Residual) ÷ Total hours. Year 2 Depr = Year 2 hrs × Rate.',answer:up_y2d,tol:5,steps:`Rate = ($${fmt(up_cost)} − $${fmt(up_res)}) ÷ ${fmt(up_hrs)} = $${up_rate.toFixed(4)}/hr\nYear 2 Depr = ${fmt(up_y2h)} × $${up_rate.toFixed(4)} = $${fmt(up_y2d)}\nAccum Yr2 = $${fmt(up_acc)} | BV = $${fmt(up_bv)}`},
+    {ch:'ch9',stem:`Equipment purchase:\n• Price: $${fmt(cap_p)}\n• Sales tax: $${fmt(cap_t)}\n• Transportation: $${fmt(cap_tr)}\n• Installation: $${fmt(cap_i)}\n• Annual maintenance: $2,000/yr (after use)\n\nWhat amount should be capitalized?`,hint:'Capitalize all costs BEFORE use. Maintenance = expense.',answer:cap_tot,tol:1,steps:`$${fmt(cap_p)} + $${fmt(cap_t)} + $${fmt(cap_tr)} + $${fmt(cap_i)} = $${fmt(cap_tot)}\nMaintenance is expensed each period — NOT capitalized.`},
+    {ch:'ch9',stem:`Asset disposed:\n• Original cost: $${fmt(s_cost)}\n• Accumulated depreciation: $${fmt(s_acc)}\n• Cash received: $${fmt(s_cash)}\n\nWhat is the gain or loss? (Positive = gain, negative = loss)`,hint:'BV = Cost − Accum. Depr. Gain/Loss = Cash − BV.',answer:s_gl,tol:1,steps:`BV = $${fmt(s_cost)} − $${fmt(s_acc)} = $${fmt(s_bv)}\nGain/Loss = $${fmt(s_cash)} − $${fmt(s_bv)} = ${s_gl>=0?'+':''}$${fmt(Math.abs(s_gl))} ${s_gl>=0?'GAIN':'LOSS'}`},
+    // ── 10 quiz-exact additions ──
+    {ch:'ch9',stem:`An asset has a list price of $${fmt(disc_list)}. Terms: ${disc_pct}/10/n30 — the company paid within the discount period.\nAdditional costs:\n• Freight-in: $${fmt(disc_freight)}\n• Employee training to operate: $${fmt(disc_train)}\n• Insurance after setup: $${fmt(disc_ins)}\n\nWhat amount should be CAPITALIZED?`,hint:`Apply the ${disc_pct}% discount first. Add freight-in and training. Insurance after setup = expense.`,answer:disc_cap,tol:2,steps:`Discounted price = $${fmt(disc_list)} × ${(1-disc_pct/100).toFixed(2)} = $${fmt(disc_net)}\n+ Freight-in:  $${fmt(disc_freight)}\n+ Training:    $${fmt(disc_train)}\nCapitalized  = $${fmt(disc_cap)}\n✗ Insurance ($${fmt(disc_ins)}) → EXPENSE (occurs after asset is in service)`},
+    {ch:'ch9',stem:`Equipment: cost $${fmt(c9_cost)}, residual $${fmt(c9_res)}, life ${c9_life} years (straight-line).\n\nWhat is the BOOK VALUE at the end of Year ${c9_yr}?`,hint:'Annual depr = (Cost − Residual) ÷ Life. BV = Cost − (Annual Depr × Years elapsed).',answer:c9_bv,tol:2,steps:`Annual depr = ($${fmt(c9_cost)} − $${fmt(c9_res)}) ÷ ${c9_life} = $${fmt(c9_sl)}/yr\nAccum. depr at yr ${c9_yr} = $${fmt(c9_sl)} × ${c9_yr} = $${fmt(c9_acc)}\nBook Value = $${fmt(c9_cost)} − $${fmt(c9_acc)} = $${fmt(c9_bv)}\n⚠ Residual ($${fmt(c9_res)}) is only the BV at year ${c9_life} — not year ${c9_yr}`},
+    {ch:'ch9',stem:`Equipment: cost $${fmt(up_cost)}, residual $${fmt(up_res)}, total life ${fmt(up_hrs)} hours.\nYear 1 usage: ${fmt(up_y1h)} hrs | Year 2 usage: ${fmt(up_y2h)} hrs\n\nUsing Units of Production, what is ACCUMULATED depreciation at the end of Year 2?`,hint:'Rate = (Cost − Residual) ÷ Total hrs. Accum = sum of both years.',answer:up_acc,tol:5,steps:`Rate = ($${fmt(up_cost)} − $${fmt(up_res)}) ÷ ${fmt(up_hrs)} hrs = $${up_rate.toFixed(4)}/hr\nY1 depr = ${fmt(up_y1h)} × $${up_rate.toFixed(4)} = $${fmt(Math.round(up_y1h*up_rate))}\nY2 depr = ${fmt(up_y2h)} × $${up_rate.toFixed(4)} = $${fmt(Math.round(up_y2h*up_rate))}\nAccumulated = $${fmt(up_acc)}`},
+    {ch:'ch9',stem:`Equipment: original cost $${fmt(re_eq)}, accumulated depreciation $${fmt(re_acc2)}.\nSold for $${fmt(re_cash2)}.\nStarting retained earnings balance: $${fmt(re_start)}.\n\nAfter the sale is recorded and closed into retained earnings, what is the ENDING retained earnings balance?`,hint:'BV = Cost − Accum. Depr. Gain/Loss = Sale Price − BV. Ending RE = Starting RE ± result.',answer:re_end,tol:2,steps:`BV = $${fmt(re_eq)} − $${fmt(re_acc2)} = $${fmt(re_bv2)}\nGain/Loss = $${fmt(re_cash2)} − $${fmt(re_bv2)} = ${re_gl2>=0?'+':''}$${fmt(Math.abs(re_gl2))} (${re_gl2>=0?'GAIN':'LOSS'})\nEnding RE = $${fmt(re_start)} ${re_gl2>=0?'+':'-'} $${fmt(Math.abs(re_gl2))} = $${fmt(re_end)}`},
+    {ch:'ch7',stem:`Purchases:\n• First purchase: ${fmt(c7_bi)} units @ $${c7_bp}/unit\n• Second purchase: ${fmt(c7_pu)} units @ $${c7_pp}/unit\nTotal units sold: ${fmt(c7_sold)}\n\nUsing FIFO, what is the ENDING INVENTORY value?`,hint:'FIFO: oldest costs go to COGS first. Ending inventory = remaining units × newest price.',answer:c7_fifo_ei,tol:2,steps:`Total available: ${fmt(c7_gaf_units)} units | Remaining: ${fmt(c7_end_units)} units\nFIFO — remaining units come from newest layer:\n${fmt(c7_end_units)} × $${c7_pp} = $${fmt(c7_fifo_ei)}`},
+    {ch:'ch7',stem:`Purchases:\n• First purchase: ${fmt(c7_bi)} units @ $${c7_bp}/unit\n• Second purchase: ${fmt(c7_pu)} units @ $${c7_pp}/unit\nTotal units sold: ${fmt(c7_sold)}\n\nUsing LIFO, what is the ENDING INVENTORY value?`,hint:'LIFO: newest costs go to COGS first. Ending inventory = oldest layers remaining.',answer:c7_lifo_ei,tol:5,steps:`LIFO COGS = $${fmt(c7_lifo_cogs)}\nGoods available = $${fmt(c7_gaf_cost)}\nLIFO ending inv = $${fmt(c7_gaf_cost)} − $${fmt(c7_lifo_cogs)} = $${fmt(c7_lifo_ei)}`},
+    {ch:'ch8',stem:`Beginning AR balance: $${fmt(ar_beg)}\nEvents during the year:\n• Earned $${fmt(ar_sales2)} revenue on account\n• Collected $${fmt(ar_coll)} cash from customers\n• Wrote off $${fmt(ar_wo2)} as uncollectible\n\nWhat is the ENDING Accounts Receivable balance?`,hint:'AR = Beg + Sales on Account − Cash Collected − Write-offs.',answer:ar_end,tol:1,steps:`AR = $${fmt(ar_beg)} + $${fmt(ar_sales2)} − $${fmt(ar_coll)} − $${fmt(ar_wo2)}\n   = $${fmt(ar_end)}\n⚠ Write-offs reduce AR directly (Dr Allowance / Cr AR).`},
+    {ch:'ch8',stem:`Credit sales = $${fmt(pos_sales)}\nEstimate ${pos_rate}% uncollectible\nAllowance currently has a $${fmt(pos_exist)} CREDIT balance.\n\nUsing the % of Sales method, what is the ENDING BALANCE in Allowance for Doubtful Accounts?`,hint:'BDE = Sales × %. Under % of Sales, the BDE is added to the existing balance.',answer:pos_endallow,tol:1,steps:`BDE = $${fmt(pos_sales)} × ${pos_rate}% = $${fmt(pos_bde)}\nEnding Allowance = existing $${fmt(pos_exist)} + BDE $${fmt(pos_bde)} = $${fmt(pos_endallow)}\n⚠ Under % of Sales, existing balance does NOT affect BDE — but it DOES affect the ending allowance balance.`},
+    {ch:'ch8',stem:`Aging analysis — two age buckets:\n• "Young" AR: $${fmt(ag2_young)} @ ${ag2_ypct}% uncollectible\n• "Old" AR: $${fmt(ag2_old)} @ ${ag2_opct}% uncollectible\nAllowance currently has $${fmt(ag2_exist)} CREDIT balance.\n\nWhat amount should be REPORTED in the adjusted Allowance for Doubtful Accounts?`,hint:'Target = Σ(bucket × rate). Reported balance = the full target. Existing balance only affects the adjusting entry amount.',answer:ag2_target,tol:2,steps:`Young: $${fmt(ag2_young)} × ${ag2_ypct}% = $${fmt(Math.round(ag2_young*ag2_ypct/100))}\nOld:   $${fmt(ag2_old)} × ${ag2_opct}% = $${fmt(Math.round(ag2_old*ag2_opct/100))}\nTarget (reported) = $${fmt(ag2_target)}\nAdjusting entry = $${fmt(ag2_target)} − $${fmt(ag2_exist)} = $${fmt(ag2_target-ag2_exist)}\n⚠ Question asks what's REPORTED → always the full target, not the entry amount.`},
+    {ch:'ch9',stem:`Equipment originally cost $${fmt(fd_cost)}, residual value $${fmt(fd_res)}, useful life ${fd_life} years (straight-line).\nThe asset is now ${fd_life} years old and is sold for $${fmt(fd_cash)} cash.\n\nWhat is the change to stockholders' equity when recording the sale?\n(Positive = increase, negative = decrease)`,hint:'Fully depreciated → BV = residual. SE change = Gain/Loss = Sale Price − BV only.',answer:fd_gl,tol:1,steps:`Annual depr = ($${fmt(fd_cost)} − $${fmt(fd_res)}) ÷ ${fd_life} = $${fmt(fd_ann)}/yr\nAccum. depr = $${fmt(fd_ann)} × ${fd_life} = $${fmt(fd_acc)}\nBook Value = $${fmt(fd_cost)} − $${fmt(fd_acc)} = $${fmt(fd_bv)} (= residual)\nGain/Loss = $${fmt(fd_cash)} − $${fmt(fd_bv)} = ${fd_gl>=0?'+':''}$${fmt(fd_gl)} (${fd_gl>=0?'GAIN → SE increases':'LOSS → SE decreases'})\n⚠ SE changes by the GAIN/LOSS only — not by BV or sale price.`},
+    {ch:'ch9',stem:`A company bought a building and the land it sits on for $${fmt(bp2_total)} cash.\nThe building represents ${bp2_bpct}% of the purchase price.\nThe company also paid $${fmt(bp2_reno)} for building renovations before the building was ready for use.\n\nWhat is the total DEBIT to Building in the journal entry?`,hint:'Building share = total × %. Add renovation costs (before ready for use) to building.',answer:bp2_bldg_total,tol:1,steps:`Building share = $${fmt(bp2_total)} × ${bp2_bpct}% = $${fmt(bp2_bldg_share)}\nLand share   = $${fmt(bp2_total)} × ${100-bp2_bpct}% = $${fmt(bp2_land_share)}\n+ Renovation (capitalizes to Building): $${fmt(bp2_reno)}\nTotal debit to Building = $${fmt(bp2_bldg_share)} + $${fmt(bp2_reno)} = $${fmt(bp2_bldg_total)}\n⚠ Renovations BEFORE ready for use = capitalize to Building. Don't stop at just the purchase allocation.`},
+    {ch:'ch8',stem:`A note was accepted on ${sy_moName} 1, Year 1.\nFace value: $${fmt(sy_p)} | Annual rate: ${sy_r}% | Term: 1 year\n(Matures ${sy_moName} 1, Year 2)\n\nHow much interest revenue is recognized in YEAR 2?`,hint:`Split by calendar year. Year 2 = Jan 1 to maturity = ${sy_y2mo} month(s).`,answer:sy_y2,tol:1,steps:`Total interest = $${fmt(sy_p)} × ${sy_r}% = $${fmt(sy_total)}\nYear 1 (${sy_moName} 1 → Dec 31 = ${sy_y1mo} months): $${fmt(sy_y1)}\nYear 2 (Jan 1 → maturity = ${sy_y2mo} months): $${fmt(sy_total)} − $${fmt(sy_y1)} = $${fmt(sy_y2)}\n⚠ Never add principal to interest revenue — report interest ONLY.`},
+    // ── Boot Camp Quiz — exact questions ──
+    {ch:'ch9',stem:`Bailey Company paid $314,120 for land and a building together.\nAn independent appraiser estimated fair values:\n• Land: $122,300\n• Building: $389,000\n\nWhat cost will be allocated to the BUILDING?`,hint:'Allocate the lump-sum purchase price by each asset\'s share of total appraised value.\nBuilding share = Building FV ÷ Total FV × Purchase Price.',answer:238984,tol:2,steps:`Total appraised = $122,300 + $389,000 = $511,300\nBuilding % = $389,000 ÷ $511,300 = 76.09%\nBuilding cost = 76.09% × $314,120 = $238,984\n⚠ You cannot just use building's appraised value — you must weight the actual purchase price.`},
+    {ch:'ch9',stem:`Warren Enterprises purchased a van for $23,240.\nSalvage value: $3,800 | Useful life: 10 years\nMethod: Straight-Line\n\nWhat is accumulated depreciation at the end of Year 3?`,hint:'SL annual depr = (Cost − Salvage) ÷ Life. Accumulated = Annual × Years.',answer:5832,tol:1,steps:`Annual depr = ($23,240 − $3,800) ÷ 10 = $19,440 ÷ 10 = $1,944/yr\nAccumulated at end of Year 3 = $1,944 × 3 = $5,832`},
+    {ch:'ch9',stem:`Warren Enterprises purchased a van for $19,920.\nSalvage value: $3,200 | Useful life: 5 years\nMethod: Double Declining Balance\n\nWhat is depreciation expense in Year 1?`,hint:'DDB rate = 2 ÷ Life. Apply rate to full cost in Year 1 — ignore salvage.',answer:7968,tol:1,steps:`DDB rate = 2 ÷ 5 = 40%\nYear 1 depr = $19,920 × 40% = $7,968\n⚠ Salvage value is NOT subtracted in the DDB calculation (only floors book value at salvage).`},
+    {ch:'ch9',stem:`Warren Enterprises purchased a van for $14,370.\nSalvage value: $2,070 | Useful life: 10 years\nMethod: Double Declining Balance\n\nWhat is depreciation expense in Year 2?`,hint:'DDB: Year 1 depr = Cost × rate. Year 2 depr = (Cost − Y1 depr) × rate.',answer:2299,tol:2,steps:`DDB rate = 2 ÷ 10 = 20%\nYear 1: $14,370 × 20% = $2,874 | BV = $14,370 − $2,874 = $11,496\nYear 2: $11,496 × 20% = $2,299.20 ≈ $2,299`},
+    {ch:'ch9',stem:`Warren Enterprises purchased a van for $19,160.\nSalvage value: $2,340 | Useful life: 5 years\nMethod: Double Declining Balance\n\nWhat is the BOOK VALUE at the end of Year 1?`,hint:'DDB Year 1 depr = Cost × (2÷Life). Book Value = Cost − Year 1 depr.',answer:11496,tol:1,steps:`DDB rate = 2 ÷ 5 = 40%\nYear 1 depr = $19,160 × 40% = $7,664\nBook Value = $19,160 − $7,664 = $11,496\n⚠ Don't subtract salvage — that only sets the floor, not the first-year depr.`},
+    {ch:'ch9',stem:`Karev Company paid $41,465 for a truck on January 1, Year 1.\nSalvage value: $4,400 | Planned life: 100,000 miles\nActual miles driven:\n• Year 1: 35,000 miles\n• Year 2: 40,000 miles\n\nUsing Units of Production, what is Year 1 depreciation expense?`,hint:'Rate = (Cost − Salvage) ÷ Total miles. Year 1 depr = Rate × Year 1 miles.',answer:12973,tol:2,steps:`Rate = ($41,465 − $4,400) ÷ 100,000 = $37,065 ÷ 100,000 = $0.37065/mile\nYear 1 depr = 35,000 × $0.37065 = $12,972.75 ≈ $12,973`},
+    {ch:'ch7',stem:`Beth Company purchased two identical inventory items.\n• First purchase: $16\n• Second purchase: $13\nBeth sold ONE item for $29.\n\nUsing LIFO, what is the balance in the inventory account after the sale?`,hint:'LIFO sells the NEWEST cost first. Only ONE item sold → only ONE cost goes to COGS.\nThe remaining item stays in inventory at the oldest cost.',answer:16,tol:0,steps:`LIFO → sell the NEWEST item first (second purchase @ $13) → that's COGS.\nOnly 1 item sold, so only 1 cost leaves inventory.\nRemaining: first purchase @ $16\nInventory balance = $16\n⚠ Don't add both costs — only ONE item was sold.`},
+    {ch:'ch7',stem:`Beth Company purchased two identical inventory items.\n• First purchase: $4\n• Second purchase: $16\nBeth sold ONE item for $22.\n\nUsing FIFO, what is the gross margin on the income statement?`,hint:'FIFO sells the OLDEST cost first. Only ONE item sold → COGS = oldest price only.\nGross Margin = Revenue − COGS.',answer:18,tol:0,steps:`FIFO → sell the OLDEST item first (first purchase @ $4) → COGS = $4\nOnly 1 item sold, so COGS = $4 only (NOT $4+$16).\nRevenue = $22\nGross Margin = $22 − $4 = $18\n⚠ Common mistake: subtracting BOTH costs ($22−$16−$4=$2). Only ONE item was sold.`},
+    {ch:'ch7',stem:`Beth Company purchased two identical inventory items.\n• First purchase: $5\n• Second purchase: $14\nBeth sold ONE item for $29.\n\nUsing FIFO, what is the balance in the Cost of Goods Sold account after the sale?`,hint:'FIFO sells the OLDEST cost first. COGS = cost of the item sold = oldest price only.',answer:5,tol:0,steps:`FIFO → sell the OLDEST item first (first purchase @ $5) → COGS = $5\nOnly 1 item sold, so COGS = $5 only (NOT $5+$14).\nCOGS account balance = $5\n⚠ Don't add both costs. COGS only includes the cost of items SOLD.`},
+    {ch:'ch7',stem:`Kate Company:\n• Beginning inventory: 140 units @ $3 each\n• Purchases: 470 units @ $9 each\n• Units left at period end: 250\n\nWhat is Kate's cost of goods AVAILABLE for sale?`,hint:'CGAS = Beginning inventory cost + Purchases cost. Do NOT include selling prices.',answer:4650,tol:0,steps:`Beginning: 140 × $3 = $420\nPurchases: 470 × $9 = $4,230\nCGAS = $420 + $4,230 = $4,650\n⚠ The $15 selling price and 250 remaining units are distractors — CGAS ignores sales.`},
+    {ch:'ch7',stem:`Toby Company:\n• Beginning inventory: 240 units @ $2 each\n• Purchases: 40 units @ $5 each\n• Units left at end of period: 60\n\nUsing FIFO, what is the value of ending inventory?`,hint:'Total units = 280. Sold = 220. FIFO sells oldest first, so ending units come from newest layers.',answer:240,tol:0,steps:`Total available = 240 + 40 = 280 units | Sold = 280 − 60 = 220 units\nFIFO: sell 220 from beginning (240 available) → 20 remain from beginning @ $2\nRemaining: 20 × $2 = $40 (from beg) + 40 × $5 = $200 (all purchased)\nEnding inventory = $40 + $200 = $240`},
+    {ch:'ch7',stem:`Toby Company:\n• Beginning inventory: 234 units @ $2 each\n• Purchases: 60 units @ $6 each\n• Units left at end of period: 47\n\nUsing FIFO, what is Cost of Goods Sold?`,hint:'Total units available − ending units = units sold. FIFO sells oldest first.',answer:546,tol:1,steps:`Total available = 234 + 60 = 294 units | Remaining = 47 | Sold = 247\nFIFO COGS: sell all 234 beginning @ $2 = $468\n  then 247 − 234 = 13 more from purchases @ $6 = $78\nCOGS = $468 + $78 = $546\n⚠ You may have used selling price ($19) — COGS uses purchase COST only.`},
+    {ch:'ch8',stem:`Randall Company, January 1 Year 3:\n• Accounts Receivable: $18,500\n• Allowance for Doubtful Accounts: $1,390\n\nYear 3 events:\n(1) Earned $25,430 revenue on account\n(2) Collected $18,570 cash from AR\n(3) Wrote off $890 as uncollectible\n\nWhat is the December 31, Year 3 ACCOUNTS RECEIVABLE balance?`,hint:'AR = Beg + Sales on Account − Cash Collected − Write-offs.\nNote: the allowance balance and 3% estimate are NOT needed for this question.',answer:24470,tol:0,steps:`AR = $18,500 + $25,430 − $18,570 − $890 = $24,470\n⚠ The 3% uncollectible estimate only affects Allowance — not the AR balance itself.\n⚠ Write-off reduces AR directly (Dr Allowance / Cr AR).`},
+    {ch:'ch8',stem:`Young and Restless Corp (YRC) uses two aging categories:\n• Current (<60 days): 2% uncollectible\n• Delinquent (>60 days): 30% uncollectible\nAllowance for Doubtful Accounts: $753 CREDIT balance (unadjusted)\n\nYRC has $85,660 current and $7,270 delinquent AR.\n\nHow much should be REPORTED in the Allowance for Doubtful Accounts?`,hint:'Target balance = Σ(bucket × rate). The amount REPORTED = the full target, not the adjusting entry.',answer:3894,tol:2,steps:`Current:    $85,660 × 2%  = $1,713.20\nDelinquent: $7,270  × 30% = $2,181.00\nTarget (reported balance) = $3,894.20 ≈ $3,894\nAdjusting entry = $3,894 − $753 existing credit = $3,141\n⚠ Don't add the existing balance to the target — the target IS the ending balance.`},
+    {ch:'ch8',stem:`Brandall Co.:\n• Credit sales: $140,541\n• Cost of goods sold: $69,320\n• Uncollectible estimate: 3% of credit sales\n• Allowance for Doubtful Accounts: $879 CREDIT balance (before adjustment)\n\nWhat is the adjusted (ending) balance in Allowance for Doubtful Accounts?`,hint:'% of Sales: BDE = Credit Sales × %. Ending allowance = existing balance + BDE.',answer:5095,tol:2,steps:`BDE = $140,541 × 3% = $4,216.23\nEnding Allowance = $879 + $4,216.23 = $5,095.23 ≈ $5,095\n⚠ Under % of Sales, COGS is irrelevant — only credit sales × rate.\n⚠ Existing balance does NOT affect BDE, but it DOES affect the ending allowance balance.`},
+    {ch:'ch8',stem:`Young and Restless Corp (YRC) uses two aging categories:\n• Current (<60 days): 2% uncollectible\n• Delinquent (>60 days): 20% uncollectible\nAllowance for Doubtful Accounts: $561 DEBIT balance (unadjusted)\n\nYRC has $94,230 current and $5,500 delinquent AR.\n\nHow much should be recorded as BAD DEBT EXPENSE?`,hint:'Target = Σ(bucket × rate). Debit balance is the WRONG side — BDE must cover target PLUS flip the debit balance.',answer:3546,tol:2,steps:`Current:    $94,230 × 2%  = $1,884.60\nDelinquent: $5,500  × 20% = $1,100.00\nTarget balance = $2,984.60\nExisting balance = $561 DEBIT (wrong side — must be eliminated first)\nBDE = $2,984.60 + $561 = $3,545.60 ≈ $3,546\n⚠ Debit balance means the account is understated — you must overcorrect to reach the target.`},
+    {ch:'ch8',stem:`On June 1, 2022, Kevin Co loaned an employee $18,000 for 9 months at 6% annual interest.\nThe note matures March 1, 2023. The employee pays principal + interest when due.\n\nHow much interest revenue will Kevin Co recognize in 2023?`,hint:'The note spans two years. Split by calendar year.\n2023 portion = Jan 1 to maturity (March 1) = 2 months.',answer:180,tol:1,steps:`Total interest = $18,000 × 6% × 9/12 = $810\nYear 2022: June 1 → Dec 31 = 7 months → $18,000 × 6% × 7/12 = $630 (accrued in 2022)\nYear 2023: Jan 1 → Mar 1  = 2 months → $18,000 × 6% × 2/12 = $180\n⚠ 2023 interest is only the 2-month portion — do NOT report total interest.`},
+    {ch:'ch8',stem:`On June 1, 2022, Kevin Co loaned an employee $23,000 for 9 months at 7% annual interest.\nThe note matures March 1, 2023. The employee pays principal + interest when due.\n\nWhen the note comes due in 2023, what is the CREDIT to Interest Receivable?`,hint:'Interest Receivable was accrued in 2022 (June–Dec = 7 months). On maturity, that accrued amount is cleared.',answer:939,tol:2,steps:`Total interest = $23,000 × 7% × 9/12 = $1,207.50\n2022 accrued (June 1 → Dec 31 = 7 months): $23,000 × 7% × 7/12 = $938.83 ≈ $939\n2023 revenue (Jan 1 → Mar 1  = 2 months): $23,000 × 7% × 2/12 = $268.67 ≈ $269\nAt maturity: Dr Cash $1,207.50 | Cr Interest Receivable $939 | Cr Interest Revenue $269\n⚠ Credit to IR = only the 2022 accrued portion, not total interest.`},
+    {ch:'ch8',stem:`On June 1, 2022, Kevin Co loaned an employee $10,000 for 9 months at 10% annual interest.\nThe note matures March 1, 2023. The employee pays principal + interest when due.\n\nWhen the note comes due in 2023, what is the CREDIT to Notes Receivable?`,hint:'Notes Receivable is always credited for the PRINCIPAL only.\nInterest goes to Interest Receivable (accrued) and Interest Revenue (current year) — never into Notes Receivable.',answer:10000,tol:0,steps:`Full maturity entry:\n  Dr  Cash                $10,750  (principal + total interest: $10,000 + $10,000×10%×9/12)\n  Cr  Notes Receivable   $10,000  ← PRINCIPAL only\n  Cr  Interest Receivable $583    ← 2022 accrued (June–Dec = 7 months: $10,000×10%×7/12)\n  Cr  Interest Revenue    $167    ← 2023 portion (Jan–Mar = 2 months: $10,000×10%×2/12)\n⚠ Credit to Notes Receivable = PRINCIPAL only ($10,000).\n⚠ Don't credit principal + interest to Notes Receivable — interest goes in separate accounts.`},
+    {ch:'ch8',stem:`Potato Company transactions:\n(a) Customer balances written off: $1,233\n(b) Bad debt expense estimated at end of period: $835\n\nWhat is the total DECREASE to total assets from these two transactions?`,hint:'Write-off (Dr Allowance / Cr AR): no net change to assets.\nBad debt expense (Dr BDE / Cr Allowance): reduces net AR → decreases assets.',answer:835,tol:0,steps:`(a) Write-off: Dr Allowance $1,233 / Cr AR $1,233\n    → AR decreases $1,233 BUT Allowance also decreases $1,233 → Net AR unchanged → NO asset change\n(b) BDE entry: Dr Bad Debt Expense / Cr Allowance $835\n    → Allowance increases → Net AR (AR − Allowance) decreases → assets decrease $835\nTotal decrease = $835\n⚠ Write-offs NEVER affect total assets or net income.`},
+    {ch:'ch8',stem:`Potato Company:\n• Beginning AR: $2,812 | Beginning Allowance: $334\n\nTransactions:\n(a) Customer balances written off: $558\n(b) Bad debt expense estimated: $1,484\n\nWhat is Net Accounts Receivable after these transactions?`,hint:'Net AR = AR − Allowance. Track both accounts through each transaction.',answer:994,tol:1,steps:`Start: AR = $2,812 | Allowance = $334\n(a) Write-off $558: AR = $2,254 | Allowance = $334 − $558 = −$224 (debit balance)\n(b) BDE $1,484: Allowance = −$224 + $1,484 = +$1,260 (credit)\nNet AR = $2,254 − $1,260 = $994`},
+    {ch:'ch8',stem:`On December 31, 2022, Extreme Fitness had:\n• Accounts Receivable: $82,640\n• Allowance for Doubtful Accounts: $2,517\n\nOn February 2, 2023, Extreme Fitness received a $781 payment from a customer whose balance had previously been written off.\n\nWhat is the Allowance for Doubtful Accounts balance on February 2, 2023?`,hint:'A recovery requires TWO entries: (1) reverse the write-off → Allowance increases. (2) record cash collection → no allowance effect.',answer:3298,tol:0,steps:`Entry 1 (reverse write-off): Dr AR $781 / Cr Allowance $781\n  → Allowance increases: $2,517 + $781 = $3,298\nEntry 2 (collect cash):    Dr Cash $781 / Cr AR $781\n  → No effect on Allowance\nEnding Allowance = $3,298\n⚠ Don't subtract $781 — the recovery INCREASES the allowance.\n⚠ The Allowance question and the AR balance question have OPPOSITE traps — see the next variant.`},
+    {ch:'ch8',stem:`On December 31, 2022, Extreme Fitness had:\n• Accounts Receivable: $84,200\n• Allowance for Doubtful Accounts: $2,677\n\nOn February 2, 2023, Extreme Fitness received a $545 payment from a customer whose balance had previously been written off.\n\nWhat is the ACCOUNTS RECEIVABLE balance on February 2, 2023?`,hint:'Recovery = two entries. Trace what happens to AR specifically.\nEntry 1: Dr AR / Cr Allowance → AR increases.\nEntry 2: Dr Cash / Cr AR → AR decreases by same amount.',answer:84200,tol:0,steps:`Entry 1 (reinstate): Dr AR $545 / Cr Allowance $545 → AR = $84,200 + $545 = $84,745\nEntry 2 (collect):   Dr Cash $545 / Cr AR $545  → AR = $84,745 − $545 = $84,200\nAR balance = $84,200 (unchanged!)\n⚠ AR goes UP then DOWN by the same amount → net zero change.\n⚠ Only the ALLOWANCE changes permanently (it increases by $545 → $3,222).\n⚠ Don't subtract the recovery amount from AR — and don't subtract the allowance balance either.`},
+    // ── Attempt 3 new variants ──
+    {ch:'ch7',stem:`Beth Company purchased two identical inventory items.\n• First purchase: $${beth_wa1}\n• Second purchase: $${beth_wa2}\nBeth sold ONE item for $${beth_wsp}.\n\nUsing the WEIGHTED AVERAGE cost flow method, what is the gross margin per unit?\nRound your final answer to 2 decimal places.`,hint:'Weighted avg cost = (Cost 1 + Cost 2) ÷ 2.\nGross Margin = Selling Price − Weighted Avg Cost.\n⚠ Don\'t stop at avg cost — subtract it from the selling price to get gross margin.',answer:beth_wgm,tol:0.05,steps:`Weighted avg cost = ($${beth_wa1} + $${beth_wa2}) ÷ 2 = $${beth_wavg.toFixed(2)}\nGross Margin = $${beth_wsp} − $${beth_wavg.toFixed(2)} = $${beth_wgm.toFixed(2)}\n⚠ Common mistake: entering just the avg cost ($${beth_wavg.toFixed(2)}) as the answer. That's only the cost — you must subtract it from the sale price.`},
+    {ch:'ch7',stem:`The following information relates to Toby Company\nBeginning inventory: ${twa_bi_u} units at $${twa_bi_c} each\nPurchases: ${twa_pu_u} units at $${twa_pu_c} each\nAt the end of the period, Toby had ${twa_end_u} units left in inventory.\n\nIf Toby used the weighted average costing model, what is the cost of goods sold?\nDo not round your unit cost.`,hint:'Step 1: Total cost ÷ Total units = avg cost/unit.\nStep 2: Units sold = Total available − Ending.\nStep 3: COGS = Units Sold × Avg Cost/unit.\n⚠ Do NOT stop at avg cost/unit — multiply by units sold.',answer:twa_cogs,tol:2,steps:`Total units = ${twa_bi_u} + ${twa_pu_u} = ${twa_total_u}\nTotal cost = ${twa_bi_u}×$${twa_bi_c} + ${twa_pu_u}×$${twa_pu_c} = $${twa_bi_u*twa_bi_c} + $${twa_pu_u*twa_pu_c} = $${twa_total_c}\nAvg cost/unit = $${twa_total_c} ÷ ${twa_total_u} = $${twa_avg_c.toFixed(4)}/unit\nUnits sold = ${twa_total_u} − ${twa_end_u} = ${twa_sold}\nCOGS = ${twa_sold} × $${twa_avg_c.toFixed(4)} = $${twa_cogs}\n⚠ Stopping at avg cost/unit ($${twa_avg_c.toFixed(2)}) is the #1 mistake — that's per unit, not total COGS.`},
+    {ch:'ch8',stem:`Potato Company began the period with an accounts receivable balance of $${fmt(pot_ar)} and a balance in the allowance for doubtful accounts of $${fmt(pot_allow)}.\nThe following transactions occurred:\na. During the period, customer balances are written off in the amount of $${fmt(pot_wo2)}\nb. At the end of the period, bad debt expense is estimated to be $${fmt(pot_bde2)}.\n\nWhat is the balance in Accounts Receivable after these transactions?`,hint:'Write-off (Dr Allowance / Cr AR) → reduces AR directly.\nBad Debt Expense (Dr BDE / Cr Allowance) → only affects Allowance, NOT AR.\n⚠ BDE never touches Accounts Receivable.',answer:pot_ar_end,tol:1,steps:`(a) Write-off $${fmt(pot_wo2)}: Dr Allowance / Cr AR\n    AR = $${fmt(pot_ar)} − $${fmt(pot_wo2)} = $${fmt(pot_ar_end)}\n(b) BDE $${fmt(pot_bde2)}: Dr Bad Debt Expense / Cr Allowance\n    → NO effect on AR balance\nFinal AR = $${fmt(pot_ar_end)}\n⚠ Common mistake: subtracting BDE from AR ($${fmt(pot_ar)} − $${fmt(pot_wo2)} − $${fmt(pot_bde2)} = $${fmt(pot_ar-pot_wo2-pot_bde2)})\n   BDE only hits the Allowance account, never AR directly.`},
+  ];
+}
+function loadCalc(){calcActive=pick(genCalcPool(),10);renderCalc();}
+function renderCalc(){
+  const c=document.getElementById('calc-container');c.innerHTML='';
+  const calcPoolSize=genCalcPool().length;document.getElementById('calc-count').textContent='Showing 10 of '+calcPoolSize+' problem variants';
+  calcActive.forEach((q,i)=>{
+    const card=document.createElement('div');card.className='qcard';card.id='calc-card-'+i;
+    card.innerHTML=`<div class="qmeta"><span class="qbadge ${q.ch}">${q.ch.replace('ch','Ch. ')}</span><span class="qbadge calc">CALC</span></div><div class="qstem"><strong>${i+1}.</strong> ${q.stem}</div><div class="qcontext">${q.hint}</div><div class="input-row"><input class="qinput" id="calc-inp-${i}" placeholder="Your answer" type="number" step="any"><button class="check-btn amber" onclick="checkCalc(${i})">Check</button></div><div class="feedback" id="calc-fb-${i}"><div class="fb-label"></div><div class="fb-exp"></div><div class="fb-steps"></div></div>`;
+    c.appendChild(card);
+  });
+}
+function checkCalc(i){
+  const q=calcActive[i];const inp=document.getElementById('calc-inp-'+i);const fb=document.getElementById('calc-fb-'+i);const card=document.getElementById('calc-card-'+i);
+  const val=parseFloat(inp.value);if(isNaN(val)){alert('Enter a number first.');return;}
+  inp.disabled=true;
+  const right=Math.abs(val-q.answer)<=q.tol;
+  fb.className='feedback '+(right?'right':'wrong');
+  fb.querySelector('.fb-label').textContent=right?'✓ Correct':'✗ Incorrect — See Solution';
+  fb.querySelector('.fb-exp').textContent=right?'Answer: '+fmt(q.answer):'Your answer: '+fmt(val)+' | Correct: '+fmt(q.answer);
+  fb.querySelector('.fb-steps').textContent=q.steps;
+  fb.style.display='block';card.classList.add(right?'done-right':'done-wrong');
+  calcScore.ans++;if(right)calcScore.cor++;else calcScore.wrg++;updateCalcScore();
+}
+function updateCalcScore(){
+  document.getElementById('calc-ans').textContent=calcScore.ans;document.getElementById('calc-cor').textContent=calcScore.cor;
+  document.getElementById('calc-wrg').textContent=calcScore.wrg;document.getElementById('calc-pct').textContent=calcScore.ans?Math.round(calcScore.cor/calcScore.ans*100)+'%':'—';
+}
+function resetCalc(){calcScore={ans:0,cor:0,wrg:0};updateCalcScore();loadCalc();}
+
+// ══════════════════════════════════
+// JE — fill-in grading
+// ══════════════════════════════════
+let jeScore={ans:0,cor:0,wrg:0},jeActive=[];
+
+function accountMatch(u,c){
+  u=u.toLowerCase().trim().replace(/[^a-z0-9\s]/g,'');
+  c=c.toLowerCase().trim().replace(/[^a-z0-9\s]/g,'');
+  if(!u)return false;
+  if(u===c||u.includes(c)||c.includes(u))return true;
+  const kw=c.split(/\s+/).filter(w=>w.length>3);
+  if(!kw.length)return u.includes(c.split(/\s+/)[0]);
+  return kw.filter(w=>u.includes(w)).length>=Math.max(1,Math.ceil(kw.length*0.55));
+}
+
+function genJEPool(){
+  const r=(lo,hi,step=100)=>lo+Math.floor(Math.random()*Math.floor((hi-lo)/step+1))*step;
+  const bde=r(2000,8000,500);
+  const wo=r(500,4000,500);
+  const rec=r(200,2000,200);
+  const np=r(5000,18000,1000),nr=r(5,8),nm=[3,6,9,12][Math.floor(Math.random()*4)];
+  const ap=r(4000,12000,1000),ar=r(5,8),am=r(1,4);
+  const ai=Math.round(ap*ar/100*am/12);
+  const mp=r(6000,15000,1000),mr=r(5,8);
+  const macc=r(1,3),mrem=6-macc;
+  const macci=Math.round(mp*mr/100*macc/12),mnewi=Math.round(mp*mr/100*mrem/12);
+  const mcash=mp+macci+mnewi;
+  const dc=r(15000,50000,5000),dr2=r(1000,5000,500),dl=[5,8,10][Math.floor(Math.random()*3)];
+  const dsl=Math.round((dc-dr2)/dl);
+  const cp=r(25000,80000,5000),ct=r(500,2000,500),ctr=r(300,1200,300),ci=r(400,1500,300);
+  const ctot=cp+ct+ctr+ci,cca=r(5000,15000,1000),cnp=ctot-cca;
+  const gc=r(15000,40000,5000),ga=r(4000,Math.round(gc*0.65),1000);
+  const gbv=gc-ga,gcash=gbv+r(1000,4000,500),gg=gcash-gbv;
+  const lc=r(15000,40000,5000),la=r(4000,Math.round(lc*0.65),1000);
+  const lbv=lc-la,lcash=lbv-r(500,3000,500),ll=lbv-lcash;
+  const gwfv=r(300000,600000,50000),gwpaid=gwfv+r(20000,80000,10000);
+  const gwland=Math.round(gwfv*0.35),gwbldg=gwfv-gwland,gwamt=gwpaid-gwfv;
+  const bpfv=r(300000,600000,50000),bppaid=bpfv-r(20000,80000,10000);
+  const bplfv=Math.round(bpfv*0.4),bpbfv=bpfv-bplfv;
+  const bpl=Math.round(bplfv/bpfv*bppaid),bpb=bppaid-bpl;
+  return[
+    {ch:'ch8',stem:`Record bad debt expense for the period.\n\nEstimated Bad Debt Expense: $${fmt(bde)}`,hint:'Dr Bad Debt Expense / Cr Allowance for Doubtful Accounts',
+     rows:[{acct:'Bad Debt Expense',dr:bde,cr:null},{acct:'Allowance for Doubtful Accounts',dr:null,cr:bde}],
+     impact:`Assets: −$${fmt(bde)} (Allowance↑ reduces net AR)\nSE: −$${fmt(bde)} (Expense reduces net income)`,
+     trap:'The existing allowance balance does NOT affect this JE. Just Dr BDE / Cr Allowance for the estimated amount.'},
+    {ch:'ch8',stem:`Write off an uncollectible account.\n\nAmount: $${fmt(wo)}`,hint:'Dr Allowance / Cr Accounts Receivable. No expense account.',
+     rows:[{acct:'Allowance for Doubtful Accounts',dr:wo,cr:null},{acct:'Accounts Receivable',dr:null,cr:wo}],
+     impact:`Net income: NO EFFECT\nTotal assets: NO EFFECT (Allowance↓ and AR↓ cancel)\nNet AR: unchanged`,
+     trap:'No Bad Debt Expense here. Both accounts are assets — no income or total asset impact.'},
+    {ch:'ch8',stem:`Record the RECOVERY of a previously written-off account.\n\nAmount: $${fmt(rec)}\n(Fill all 4 rows — two entries)`,hint:'Step 1: Dr AR / Cr Allowance. Step 2: Dr Cash / Cr AR.',
+     rows:[{acct:'Accounts Receivable',dr:rec,cr:null},{acct:'Allowance for Doubtful Accounts',dr:null,cr:rec},{acct:'Cash',dr:rec,cr:null},{acct:'Accounts Receivable',dr:null,cr:rec}],
+     sepAfter:1,
+     impact:`Net income: NO EFFECT\nTotal assets: NO EFFECT\nBoth steps involve asset accounts only.`,
+     trap:'Always TWO entries for recovery. Reverse write-off first, then record cash.'},
+    {ch:'ch8',stem:`Record the issuance of a note receivable.\n\nLoaned $${fmt(np)} cash. Borrower signed a ${nr}%, ${nm}-month note.`,hint:'Loaning cash → Dr Notes Receivable / Cr Cash.',
+     rows:[{acct:'Notes Receivable',dr:np,cr:null},{acct:'Cash',dr:null,cr:np}],
+     impact:`Assets: no net change (Cash↓, Notes Receivable↑)`,
+     trap:'No interest recorded at issuance — interest is only recognized as time passes.'},
+    {ch:'ch8',stem:`Accrue interest earned on a note at period-end.\n\nNote: $${fmt(ap)} principal, ${ar}% annual rate\nAccrue for ${am} month(s). Interest = $${fmt(ai)}`,hint:'Dr Interest Receivable / Cr Interest Revenue.',
+     rows:[{acct:'Interest Receivable',dr:ai,cr:null},{acct:'Interest Revenue',dr:null,cr:ai}],
+     impact:`Assets: +$${fmt(ai)} (Interest Receivable)\nSE: +$${fmt(ai)} (Revenue)`,
+     trap:`Interest = $${fmt(ap)} × ${ar}% × ${am}/12 = $${fmt(ai)}`},
+    {ch:'ch8',stem:`Collect a note at maturity.\n\nPrincipal: $${fmt(mp)}\nPreviously accrued interest: $${fmt(macci)}\nNew interest this period: $${fmt(mnewi)}\nTotal cash: $${fmt(mcash)}\n(Fill all 4 rows)`,hint:'Dr Cash / Cr Notes Receivable / Cr Interest Receivable / Cr Interest Revenue.',
+     rows:[{acct:'Cash',dr:mcash,cr:null},{acct:'Notes Receivable',dr:null,cr:mp},{acct:'Interest Receivable',dr:null,cr:macci},{acct:'Interest Revenue',dr:null,cr:mnewi}],
+     impact:`Cash = $${fmt(mp)} + $${fmt(macci)} + $${fmt(mnewi)} = $${fmt(mcash)}`,
+     trap:'Split interest: already-accrued goes to Interest Receivable; new interest goes to Interest Revenue.'},
+    {ch:'ch9',stem:`Record depreciation expense for the year.\n\nEquipment cost: $${fmt(dc)}, residual: $${fmt(dr2)}, life: ${dl} yrs (straight-line)\nAnnual depreciation: $${fmt(dsl)}`,hint:'Dr Depreciation Expense / Cr Accumulated Depreciation.',
+     rows:[{acct:'Depreciation Expense',dr:dsl,cr:null},{acct:'Accumulated Depreciation',dr:null,cr:dsl}],
+     impact:`Income Statement: −$${fmt(dsl)}\nBalance Sheet: Accum. Depr. ↑ reduces book value`,
+     trap:`SL = ($${fmt(dc)} − $${fmt(dr2)}) ÷ ${dl} = $${fmt(dsl)}`},
+    {ch:'ch9',stem:`Record purchase of equipment.\n\nPrice: $${fmt(cp)} | Tax: $${fmt(ct)} | Transport: $${fmt(ctr)} | Install: $${fmt(ci)}\nTotal capitalized: $${fmt(ctot)}\nPaid $${fmt(cca)} cash; signed a note for $${fmt(cnp)}`,hint:'Dr Equipment (total) / Cr Cash / Cr Notes Payable.',
+     rows:[{acct:'Equipment',dr:ctot,cr:null},{acct:'Cash',dr:null,cr:cca},{acct:'Notes Payable',dr:null,cr:cnp}],
+     impact:`Assets: +$${fmt(ctot)} Equipment −$${fmt(cca)} Cash = net +$${fmt(cnp)}\nLiabilities: +$${fmt(cnp)} Notes Payable`,
+     trap:`Capitalize = $${fmt(cp)}+$${fmt(ct)}+$${fmt(ctr)}+$${fmt(ci)} = $${fmt(ctot)}`},
+    {ch:'ch9',stem:`Record sale of equipment at a GAIN.\n\nOriginal cost: $${fmt(gc)}\nAccumulated depreciation: $${fmt(ga)}\nCash received: $${fmt(gcash)}\nBook value: $${fmt(gbv)} | Gain: $${fmt(gg)}`,hint:'Dr Cash / Dr Accum. Depr. / Cr Equipment / Cr Gain on Sale.',
+     rows:[{acct:'Cash',dr:gcash,cr:null},{acct:'Accumulated Depreciation',dr:ga,cr:null},{acct:'Equipment',dr:null,cr:gc},{acct:'Gain on Sale of Asset',dr:null,cr:gg}],
+     impact:`BV = $${fmt(gc)}−$${fmt(ga)}=$${fmt(gbv)} | Cash $${fmt(gcash)}>BV → Gain $${fmt(gg)}\nSE: +$${fmt(gg)}`,
+     trap:'Remove BOTH original cost (Cr Equipment) AND accum. depr. (Dr Accum. Depr.).'},
+    {ch:'ch9',stem:`Record sale of equipment at a LOSS.\n\nOriginal cost: $${fmt(lc)}\nAccumulated depreciation: $${fmt(la)}\nCash received: $${fmt(lcash)}\nBook value: $${fmt(lbv)} | Loss: $${fmt(ll)}`,hint:'Dr Cash / Dr Accum. Depr. / Dr Loss on Sale / Cr Equipment.',
+     rows:[{acct:'Cash',dr:lcash,cr:null},{acct:'Accumulated Depreciation',dr:la,cr:null},{acct:'Loss on Sale of Asset',dr:ll,cr:null},{acct:'Equipment',dr:null,cr:lc}],
+     impact:`BV = $${fmt(lc)}−$${fmt(la)}=$${fmt(lbv)} | Cash $${fmt(lcash)}<BV → Loss $${fmt(ll)}\nSE: −$${fmt(ll)}`,
+     trap:'Loss on Sale is a DEBIT. Total debits must equal total credits.'},
+    {ch:'ch9',stem:`Record a GOODWILL purchase.\n\nLand FV: $${fmt(gwland)} | Building FV: $${fmt(gwbldg)}\nTotal FV: $${fmt(gwfv)} | Price paid: $${fmt(gwpaid)}\nGoodwill: $${fmt(gwamt)}`,hint:'Dr Land / Dr Building / Dr Goodwill / Cr Cash.',
+     rows:[{acct:'Land',dr:gwland,cr:null},{acct:'Building',dr:gwbldg,cr:null},{acct:'Goodwill',dr:gwamt,cr:null},{acct:'Cash',dr:null,cr:gwpaid}],
+     impact:`Goodwill = $${fmt(gwpaid)}−$${fmt(gwfv)}=$${fmt(gwamt)}\nAssets at FULL fair value.`,
+     trap:'Goodwill only when paying MORE. Record identifiable assets at full individual fair values.'},
+    {ch:'ch9',stem:`Record a BASKET PURCHASE (paying less than FV).\n\nLand FV: $${fmt(bplfv)} | Building FV: $${fmt(bpbfv)}\nTotal FV: $${fmt(bpfv)} | Price paid: $${fmt(bppaid)}\nAllocated: Land $${fmt(bpl)} | Building $${fmt(bpb)}`,hint:'Dr Land / Dr Building / Cr Cash. No goodwill.',
+     rows:[{acct:'Land',dr:bpl,cr:null},{acct:'Building',dr:bpb,cr:null},{acct:'Cash',dr:null,cr:bppaid}],
+     impact:`Land: $${fmt(bplfv)}/$${fmt(bpfv)} × $${fmt(bppaid)}=$${fmt(bpl)}\nBuilding: $${fmt(bpbfv)}/$${fmt(bpfv)} × $${fmt(bppaid)}=$${fmt(bpb)}`,
+     trap:'NO goodwill when paying less. Allocate by relative fair value.'},
+  ];
+}
+
+function loadJE(){jeActive=pick(genJEPool(),5);renderJE();}
+function renderJE(){
+  const c=document.getElementById('je-container');c.innerHTML='';
+  document.getElementById('je-count').textContent='Showing 5 of 12 journal entry scenarios';
+  jeActive.forEach((q,qi)=>{
+    const card=document.createElement('div');card.className='qcard';card.id='je-card-'+qi;
+    // Fill-in table
+    let fillRows='';
+    q.rows.forEach((row,ri)=>{
+      if(q.sepAfter===ri-1) fillRows+=`<tr class="je-sep-row"><td colspan="4">── Entry 2 ──</td></tr>`;
+      fillRows+=`<tr id="je-row-${qi}-${ri}">
+        <td class="row-num">${ri+1}</td>
+        <td><input class="je-acct-input" id="je-a-${qi}-${ri}" placeholder="Account name…" autocomplete="off" spellcheck="false"></td>
+        <td><input class="je-amt-input" id="je-d-${qi}-${ri}" placeholder="" type="number" step="any"></td>
+        <td><input class="je-amt-input" id="je-c-${qi}-${ri}" placeholder="" type="number" step="any"></td>
+      </tr>`;
+    });
+    // Solution table
+    let solRows='';
+    q.rows.forEach((row,ri)=>{
+      if(q.sepAfter===ri-1) solRows+=`<tr class="je-sol-sep"><td colspan="3">── Entry 2 ──</td></tr>`;
+      const isDr=row.dr!==null;
+      solRows+=`<tr><td class="${isDr?'dr-acct':'cr-acct'}">${isDr?'':'    '}${row.acct}</td><td class="num">${isDr?'$'+fmt(row.dr):''}</td><td class="num">${!isDr?'$'+fmt(row.cr):''}</td></tr>`;
+    });
+    card.innerHTML=`
+      <div class="qmeta"><span class="qbadge ${q.ch}">${q.ch.replace('ch','Ch. ')}</span><span class="qbadge je">JOURNAL ENTRY</span></div>
+      <div class="qstem"><strong>${qi+1}.</strong> ${q.stem}</div>
+      <div class="qcontext green">${q.hint}</div>
+      <table class="je-fill-table">
+        <thead><tr><th>#</th><th>Account Name</th><th>Debit ($)</th><th>Credit ($)</th></tr></thead>
+        <tbody>${fillRows}</tbody>
+      </table>
+      <div style="margin-bottom:1rem">
+        <button class="check-btn green" id="je-chk-${qi}" onclick="checkJE(${qi})">Check Answers</button>
+      </div>
+      <div class="feedback" id="je-fb-${qi}">
+        <div class="fb-label"></div>
+        <div style="margin:.75rem 0">
+          <table class="je-sol-table">
+            <thead><tr><th>Account</th><th>Debit</th><th>Credit</th></tr></thead>
+            <tbody>${solRows}</tbody>
+          </table>
+        </div>
+        <div class="impact-box">${q.impact}</div>
+        ${q.trap?`<div class="trap-box">${q.trap}</div>`:''}
+      </div>`;
+    c.appendChild(card);
+  });
+}
+
+function checkJE(qi){
+  const q=jeActive[qi];
+  let allRight=true;
+  q.rows.forEach((row,ri)=>{
+    const aEl=document.getElementById('je-a-'+qi+'-'+ri);
+    const dEl=document.getElementById('je-d-'+qi+'-'+ri);
+    const cEl=document.getElementById('je-c-'+qi+'-'+ri);
+    const rowEl=document.getElementById('je-row-'+qi+'-'+ri);
+    aEl.disabled=true;dEl.disabled=true;cEl.disabled=true;
+    const uAcct=aEl.value.trim();
+    const uDr=dEl.value===''?null:parseFloat(dEl.value);
+    const uCr=cEl.value===''?null:parseFloat(cEl.value);
+    const acctOk=accountMatch(uAcct,row.acct);
+    const drOk=row.dr===null?(uDr===null||isNaN(uDr)):(!isNaN(uDr)&&Math.abs(uDr-row.dr)<=2);
+    const crOk=row.cr===null?(uCr===null||isNaN(uCr)):(!isNaN(uCr)&&Math.abs(uCr-row.cr)<=2);
+    const ok=acctOk&&drOk&&crOk;
+    if(!ok)allRight=false;
+    rowEl.className=ok?'je-row-right':'je-row-wrong';
+  });
+  const fb=document.getElementById('je-fb-'+qi);
+  fb.className='feedback '+(allRight?'right':'wrong');
+  fb.querySelector('.fb-label').textContent=allRight?'✓ All rows correct — Solution:':'✗ Some rows incorrect — Correct Solution:';
+  fb.style.display='block';
+  document.getElementById('je-chk-'+qi).disabled=true;
+  document.getElementById('je-card-'+qi).classList.add(allRight?'done-right':'done-wrong');
+  jeScore.ans++;if(allRight)jeScore.cor++;else jeScore.wrg++;updateJEScore();
+}
+function updateJEScore(){
+  document.getElementById('je-ans').textContent=jeScore.ans;document.getElementById('je-cor').textContent=jeScore.cor;
+  document.getElementById('je-wrg').textContent=jeScore.wrg;document.getElementById('je-pct').textContent=jeScore.ans?Math.round(jeScore.cor/jeScore.ans*100)+'%':'—';
+}
+function resetJE(){jeScore={ans:0,cor:0,wrg:0};updateJEScore();loadJE();}
+
+// INIT
+loadMC();loadCalc();loadJE();
+</script>
+</body>
+</html>
